@@ -13,12 +13,16 @@ public class PlayerController : MonoBehaviour
 
     private const float FullSpeedDistance = 1350f;
     private const float MaxSpeed = 12f;
+    private const float ResumeSpeedFraction = 0.75f;
+    private const float SpeedRecoveryDuration = 2f;
 
     private Rigidbody body;
     private float centerLaneX;
     private float startZ;
     private int lane;
     private bool jumpPressed;
+    private float resumeStartSpeed;
+    private float recoveryElapsed = SpeedRecoveryDuration;
 
     private void Awake()
     {
@@ -44,6 +48,14 @@ public class PlayerController : MonoBehaviour
 
     internal float GetLaneX(int lane) => centerLaneX + lane * laneSpacing;
 
+    internal void BeginSpeedRecovery()
+    {
+        resumeStartSpeed = Mathf.Max(0f, body.linearVelocity.z) * ResumeSpeedFraction;
+        recoveryElapsed = 0f;
+    }
+
+    private void OnDisable() => jumpPressed = false;
+
     private void FixedUpdate()
     {
         Vector3 velocity = body.linearVelocity;
@@ -56,6 +68,12 @@ public class PlayerController : MonoBehaviour
         // Interpolating squared speeds gives steady acceleration over time.
         float speedSquared = Mathf.Lerp(forwardSpeed * forwardSpeed, MaxSpeed * MaxSpeed, speedProgress);
         velocity.z = Mathf.Sqrt(speedSquared);
+        if (recoveryElapsed < SpeedRecoveryDuration)
+        {
+            // Blend into the usual speed curve without a jump when recovery ends.
+            velocity.z = Mathf.SmoothStep(resumeStartSpeed, velocity.z, recoveryElapsed / SpeedRecoveryDuration);
+            recoveryElapsed += Time.fixedDeltaTime;
+        }
 
         if (jumpPressed && velocity.y <= 0f &&
             Physics.Raycast(body.position + Vector3.up * 0.15f, Vector3.down,

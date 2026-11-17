@@ -1,0 +1,5 @@
+{
+    "name": "KittySurfer.PlayModeTests",
+    "references": ["UnityEngine.UI", "Unity.TextMeshPro"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
