@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
@@ -15,6 +16,7 @@ public class GameManager : MonoBehaviour
     private const float FishDuration = 5f;
     private const int FishMultiplier = 2;
     private const float ShieldDuration = 5f;
+    private const int ResumeCountdownDuration = 3;
     private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
     private static readonly Color HitFlashColor = new Color(1f, 0.34f, 0.27f);
     private static bool replayRequested;
@@ -25,6 +27,9 @@ public class GameManager : MonoBehaviour
     private int bestScore;
     private bool runStarted;
     private bool isGameOver;
+    private bool isPaused;
+    private double resumeAt;
+    private int countdownSeconds;
     private int distanceSteps;
     private float multiplierEndTime;
     private float shieldEndTime;
@@ -71,14 +76,51 @@ public class GameManager : MonoBehaviour
 
         runStarted = true;
         ui.SetStartScreen(false);
+        ui.SetPauseControls(canPause: true);
         player.enabled = true;
         Time.timeScale = 1f;
+    }
+
+    public void PauseGame()
+    {
+        if (!runStarted || isGameOver || isPaused || !ui.HasPauseControls)
+            return;
+
+        isPaused = true;
+        player.enabled = false;
+        Time.timeScale = 0f;
+        ui.SetPauseControls(canPause: false, showResume: true);
+    }
+
+    public void ResumeGame()
+    {
+        if (!isPaused || countdownSeconds > 0)
+            return;
+
+        resumeAt = Time.unscaledTimeAsDouble + ResumeCountdownDuration;
+        countdownSeconds = ResumeCountdownDuration;
+        ui.SetPauseControls(canPause: false, countdown: countdownSeconds);
     }
 
     private void Update()
     {
         if (!runStarted || isGameOver)
             return;
+
+        if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+        {
+            if (isPaused)
+                ResumeGame();
+            else
+                PauseGame();
+        }
+
+        if (isPaused)
+        {
+            if (countdownSeconds > 0)
+                UpdateResumeCountdown();
+            return;
+        }
 
         int steps = Mathf.FloorToInt((transform.position.z - startZ) / UnitsPerPoint);
         if (steps > distanceSteps)
@@ -90,6 +132,26 @@ public class GameManager : MonoBehaviour
         }
 
         RefreshEffects();
+    }
+
+    private void UpdateResumeCountdown()
+    {
+        int remaining = Mathf.Max(0, (int)System.Math.Ceiling(resumeAt - Time.unscaledTimeAsDouble));
+        if (remaining == countdownSeconds)
+            return;
+
+        countdownSeconds = remaining;
+        if (remaining > 0)
+        {
+            ui.SetPauseControls(canPause: false, countdown: remaining);
+            return;
+        }
+
+        player.BeginSpeedRecovery();
+        player.enabled = true;
+        isPaused = false;
+        Time.timeScale = 1f;
+        ui.SetPauseControls(canPause: true);
     }
 
     private void OnCollisionEnter(Collision collision)
@@ -147,6 +209,7 @@ public class GameManager : MonoBehaviour
             return;
 
         SaveBestScore();
+        ui.SetPauseControls(canPause: false);
         ui.SetGameOver(true);
         player.enabled = false;
         Time.timeScale = 0f;

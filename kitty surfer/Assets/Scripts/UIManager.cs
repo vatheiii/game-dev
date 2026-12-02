@@ -14,9 +14,15 @@ public class UIManager : MonoBehaviour
     [SerializeField] private Button replayButton;
     [SerializeField] private GameObject startScreen;
     [SerializeField] private Button playButton;
+    [SerializeField] private Button pauseButton;
+    [SerializeField] private Button resumeButton;
+    [SerializeField] private GameObject pauseMessage;
+    [SerializeField] private TMP_Text pauseLabel;
 
     private int lastShieldTenths = -1;
     private int lastMultiplierTenths = -1;
+
+    internal bool HasPauseControls => pauseButton && resumeButton && pauseMessage && pauseLabel;
 
     public void SetLives(int lives) => livesText.text = $"Lives: {lives}";
     public void SetScore(int score) => scoreText.text = $"Score: {score}";
@@ -36,6 +42,32 @@ public class UIManager : MonoBehaviour
             playButton.Select();
         else if (EventSystem.current != null)
             EventSystem.current.SetSelectedGameObject(null);
+    }
+
+    public void SetPauseControls(bool canPause, bool showResume = false, int countdown = 0)
+    {
+        if (!HasPauseControls)
+            return;
+
+        pauseButton.gameObject.SetActive(canPause);
+        resumeButton.gameObject.SetActive(showResume);
+        pauseMessage.SetActive(showResume || countdown > 0);
+
+        if (showResume)
+        {
+            pauseLabel.text = "Paused";
+            resumeButton.Select();
+        }
+        else
+        {
+            if (countdown > 0)
+                pauseLabel.SetText("{0}", countdown);
+
+            EventSystem events = EventSystem.current;
+            if (events != null && (events.currentSelectedGameObject == resumeButton.gameObject ||
+                                   events.currentSelectedGameObject == pauseButton.gameObject))
+                events.SetSelectedGameObject(null);
+        }
     }
 
     public void SetPowerUps(float shieldSeconds, float multiplierSeconds, int multiplier)
