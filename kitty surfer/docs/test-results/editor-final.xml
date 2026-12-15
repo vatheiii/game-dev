@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="2" testcasecount="5" result="Passed" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0" engine-version="3.5.0.0" clr-version="4.0.30319.42000" start-time="2026-12-15 09:02:50Z" end-time="2026-12-15 09:03:07Z" duration="17.6055679">
+  <test-suite type="TestSuite" id="1012" name="kitty suffer" fullname="kitty suffer" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-15 09:02:50Z" end-time="2026-12-15 09:03:07Z" duration="17.605568" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+    <properties>
+      <property name="platform" value="PlayMode" />
+    </properties>
+    <test-suite type="Assembly" id="1008" name="KittySurfer.PlayModeTests.dll" fullname="D:/game-dev/kitty surfer/Library/ScriptAssemblies/KittySurfer.PlayModeTests.dll" runstate="Runnable" testcasecount="5" result="Passed" start-time="2026-12-15 09:02:50Z" end-time="2026-12-15 09:03:07Z" duration="17.591314" total="5" passed="5" failed="0" inconclusive="0" skipped="0" asserts="0">
+      <properties>
+        <property name="_PID" value="16164" />
+        <property name="_APPDOMAIN" value="Unity Child Domain" />
+        <property name="platform" value="PlayMode" />
+        <property name="EditorOnly" value="False" />
+      </properties>
+      <test-suite type="TestFixture" id="1001" name="PauseFlowTest" fullname="PauseFlowTest" classname="PauseFlowTest" runstate="Runnable" testcasecount="1" result="Passed" start-time="2026-12-15 09:02:50Z" end-time="2026-12-15 09:02:56Z" duration="6.143774" total="1" passed="1" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1002" name="ResumeCountsDownWhileFrozenThenRecoversForwardSpeed" fullname="PauseFlowTest.ResumeCountsDownWhileFrozenThenRecoversForwardSpeed" methodname="ResumeCountsDownWhileFrozenThenRecoversForwardSpeed" classname="PauseFlowTest" runstate="Runnable" seed="624731781" result="Passed" start-time="2026-12-15 09:02:50Z" end-time="2026-12-15 09:02:56Z" duration="6.126731" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+      </test-suite>
+      <test-suite type="TestFixture" id="1003" name="ThemeTransitionTest" fullname="ThemeTransitionTest" classname="ThemeTransitionTest" runstate="Runnable" testcasecount="4" result="Passed" start-time="2026-12-15 09:02:56Z" end-time="2026-12-15 09:03:07Z" duration="11.440143" total="4" passed="4" failed="0" inconclusive="0" skipped="0" asserts="0">
+        <properties />
+        <test-case id="1004" name="ResetSurvivesSectionsBeingDestroyedBeforeTheTheme" fullname="ThemeTransitionTest.ResetSurvivesSectionsBeingDestroyedBeforeTheTheme" methodname="ResetSurvivesSectionsBeingDestroyedBeforeTheTheme" classname="ThemeTransitionTest" runstate="Runnable" seed="807739433" result="Passed" start-time="2026-12-15 09:02:56Z" end-time="2026-12-15 09:02:56Z" duration="0.314809" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1005" name="RunningPast200MetersCompletesWinterAndReplayRestoresDaytime" fullname="ThemeTransitionTest.RunningPast200MetersCompletesWinterAndReplayRestoresDaytime" methodname="RunningPast200MetersCompletesWinterAndReplayRestoresDaytime" classname="ThemeTransitionTest" runstate="Runnable" seed="810948058" result="Passed" start-time="2026-12-15 09:02:56Z" end-time="2026-12-15 09:03:07Z" duration="10.735712" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1006" name="SceneHasWinterSceneryAndKeepsGameplayColliders" fullname="ThemeTransitionTest.SceneHasWinterSceneryAndKeepsGameplayColliders" methodname="SceneHasWinterSceneryAndKeepsGameplayColliders" classname="ThemeTransitionTest" runstate="Runnable" seed="209122704" result="Passed" start-time="2026-12-15 09:03:07Z" end-time="2026-12-15 09:03:07Z" duration="0.319640" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+        </test-case>
+        <test-case id="1007" name="WinterStartsAt200MetersFreezesAndResets" fullname="ThemeTransitionTest.WinterStartsAt200MetersFreezesAndResets" methodname="WinterStartsAt200MetersFreezesAndResets" classname="ThemeTransitionTest" runstate="Runnable" seed="1331365130" result="Passed" start-time="2026-12-15 09:03:07Z" end-time="2026-12-15 09:03:07Z" duration="0.056517" asserts="0">
+          <properties>
+            <property name="_JOINTYPE" value="UnityCombinatorial" />
+            <property name="retryIteration" value="0" />
+            <property name="repeatIteration" value="0" />
+          </properties>
+          <output><![CDATA[Saving results to: C:/Users/U-ser/AppData/LocalLow/DefaultCompany/kitty suffer\TestResults.xml
+]]></output>
+        </test-case>
+      </test-suite>
+    </test-suite>
+  </test-suite>
+</test-run>

@@ -4,6 +4,7 @@ public class ThemeTransition : MonoBehaviour
 {
     [SerializeField] private Light sunlight;
     [SerializeField] private TrackSpawner track;
+    [SerializeField] private Material snowfallMaterial;
     private readonly ThemeProgress clock = new ThemeProgress();
     private Color dayLight, dayFog, dayAmbient;
     private float dayIntensity;
@@ -70,12 +71,17 @@ public class ThemeTransition : MonoBehaviour
         velocity.z = -0.15f;
         var emission = snow.emission;
         emission.rateOverTime = 0f;
-        var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-        if (shader == null) shader = Shader.Find("Particles/Standard Unlit");
-        if (shader != null)
+        if (snowfallMaterial != null)
+            root.GetComponent<ParticleSystemRenderer>().sharedMaterial = snowfallMaterial;
+        else
         {
-            snowMaterial = new Material(shader);
-            root.GetComponent<ParticleSystemRenderer>().sharedMaterial = snowMaterial;
+            // Allow isolated test components without scene references to use the same shader.
+            var shader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (shader != null)
+            {
+                snowMaterial = new Material(shader);
+                root.GetComponent<ParticleSystemRenderer>().sharedMaterial = snowMaterial;
+            }
         }
         snow.Play();
     }

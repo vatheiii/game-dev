@@ -14,7 +14,7 @@ WinterScenery builds render-only scenery beneath each recycled section. It uses
 the team's Pine1, Cottage1, Snowman and Fence_1 assets, normalized to consistent
 heights and placed outside the lanes. The winter floor matches the existing
 100-unit forest floor footprint. The running surface and collision geometry stay
-in place. Decorative lights from the concept image are not implemented.
+in place. Selected pines have warm emissive lights and red ornaments. These decorations use shared meshes and materials, with disabled colliders and no real-time lights.
 
 SeasonalAppearance fits the team's gem sphere and star visuals to the original
 boulder and fish bounds. The sphere uses the snow material from snow_middle.
@@ -29,20 +29,48 @@ responsible for gameplay. Scripts and colliders on visual copies are disabled.
 - All gameplay C# scripts compiled against the local Unity and package assemblies.
 - ThemeTransitionTest includes Play Mode coverage for timing, reset, scene wiring,
   and preservation of gameplay colliders and tags.
-- All three Play Mode tests passed in the open Unity Editor, including the existing
-  pause/resume test and both theme tests. Batch startup remains unavailable here.
+- All five Play Mode tests passed in the open Unity Editor. Coverage includes real
+  forward travel through 200 m, transition pause and resume, falling snow particles,
+  replay back to daytime, original colliders and tags, and scene teardown.
+- Full-run validation uses accelerated simulation and test-only damage immunity.
+  It exercises actual movement, distance calculation, spawning and scene reload.
+- A cleanup regression reproduced a MissingReferenceException when a track section
+  was destroyed before ThemeTransition. SetWinter now skips destroyed sections.
 - A paused Christmas preview showed pink materials on the imported scenery.
   Pine1, Cottage1, Fence1 and SnowMan materials were converted from the built-in
   shader to URP Lit, preserving their texture maps. The corrected preview displayed
   textured snowy trees and fences, snowballs and golden stars without pink scenery.
 - Assets/Editor/ThemePreview.cs adds a Tools menu command for inspecting Christmas
   while paused in Play Mode. It does not change the production distance trigger.
+- All five tests also passed in a compiled Windows development test player.
+  The final exported report is test-results/windows-final.xml. The initial Windows
+  report is retained as test-results/windows-initial.xml for comparison.
+  The final editor rerun also passed all five tests, with results saved in
+  test-results/editor-final.xml.
+- Windows testing exposed a missing snowfall material. The scene now references
+  Assets/Materials/Snowfall.mat explicitly, ensuring its URP particle shader is
+  included in builds. The test checks the material, shader and falling particles.
+- The pause test now reads rendered TextMeshPro text with GetParsedText after
+  ForceMeshUpdate. This avoids stale backing-string reads in the Windows player.
+- Theme tests restore Time.timeScale to 1 during teardown so standalone test
+  results can finish sending after scenes that start paused.
 
 ## Remaining verification
 
-Inspect moving snowfall and the midpoint switch during an uninterrupted run.
-Refine the snowball silhouette and scenery composition after team review.
+Review the final visual composition with the team.
 Collect a star and contact a snowball to confirm the existing rules in play.
-Check pause during the transition, countdown, game over and replay.
-Verify snowfall in a Windows build, where shader stripping can differ from Editor.
-The shared Google report still needs its 500 m descriptions updated to 200 m.
+The Windows validation uses a development test player. A release build and broader
+performance testing have not been completed in this pass.
+The shared Google report now uses 200 m in its four text references and describes the snowball and star appearances.
+
+## Visual polish
+
+Snowballs compensate for the vertically stretched boulder template while keeping
+the original collider. The cottage sits in a clearing at local Z 32, beside the
+trail. Tree rows are staggered. Selected trees carry warm lights and red ornaments.
+
+The snowball changes passed all six editor and Windows development-player tests
+before the final decoration pass. The Windows polish report is saved as
+test-results/windows-polish.xml. No tests or build checks were run after adding
+the tree decorations, following the request to stop testing. The existing release
+build predates the final decorations.
