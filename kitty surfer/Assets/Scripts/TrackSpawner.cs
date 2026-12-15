@@ -20,6 +20,8 @@ public class TrackSpawner : MonoBehaviour
     [SerializeField] private GameObject winterStar;
     [SerializeField] private GameObject winterSnowball;
     [SerializeField] private Material snowMaterial;
+    [SerializeField] private Material christmasLightMaterial;
+    [SerializeField] private Material christmasOrnamentMaterial;
     private GameObject[] dayScenery;
     private GameObject[] winterScenery;
     private bool isWinter;
@@ -98,7 +100,8 @@ public class TrackSpawner : MonoBehaviour
             float centerX = sections[i].InverseTransformPoint(center).x;
             if (winterPine != null)
                 winterScenery[i] = WinterScenery.Create(sections[i], centerX, winterPine,
-                    winterCottage, winterSnowman, winterFence, snowMaterial);
+                    winterCottage, winterSnowman, winterFence, snowMaterial,
+                    christmasLightMaterial, christmasOrnamentMaterial);
             ApplyNextLayout(i);
         }
     }
@@ -158,7 +161,8 @@ public class TrackSpawner : MonoBehaviour
             if (seasonalPrefab != null)
             {
                 var appearance = obstacle.gameObject.AddComponent<SeasonalAppearance>();
-                appearance.Configure(seasonalPrefab, placement.Piece == Piece.Boulder ? snowMaterial : null);
+                appearance.Configure(seasonalPrefab, placement.Piece == Piece.Boulder ? snowMaterial : null,
+                    round: placement.Piece == Piece.Boulder);
                 appearance.SetWinter(isWinter);
             }
         }
@@ -173,6 +177,8 @@ public class TrackSpawner : MonoBehaviour
         isWinter = winter;
         for (int i = 0; i < sections.Length; i++)
         {
+            // Scene unloading does not guarantee the theme is destroyed first.
+            if (sections[i] == null) continue;
             if (winterScenery[i] != null)
             {
                 if (dayScenery[i] != null) dayScenery[i].SetActive(!winter);

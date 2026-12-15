@@ -57,8 +57,10 @@ public class PauseFlowTest
             Assert.That(pause.gameObject.activeInHierarchy, Is.False);
             Assert.That(body.position, Is.EqualTo(pausedPosition));
             Assert.That(Time.timeAsDouble, Is.EqualTo(pausedTime));
-            if (numbers.Count == 0 || numbers[numbers.Count - 1] != label.text)
-                numbers.Add(label.text);
+            label.ForceMeshUpdate();
+            string displayedCountdown = label.GetParsedText();
+            if (numbers.Count == 0 || numbers[numbers.Count - 1] != displayedCountdown)
+                numbers.Add(displayedCountdown);
             yield return null;
         }
         Assert.That(numbers, Is.EqualTo(new[] { "3", "2", "1" }));

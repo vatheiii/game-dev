@@ -2144,6 +2144,8 @@ MonoBehaviour:
   winterStar: {fileID: 3824110197468282073, guid: f4872b50e9e39e3469946219b9ee754b, type: 3}
   winterSnowball: {fileID: 8476828237768496633, guid: d8b39e1612b32b94d84dfe14087815b2, type: 3}
   snowMaterial: {fileID: 2100000, guid: cd9a8107b835d40499362c7794c0cb3e, type: 2}
+  christmasLightMaterial: {fileID: 2100000, guid: de9a3af129a747b0be949b11cac34065, type: 2}
+  christmasOrnamentMaterial: {fileID: 2100000, guid: eaca5798af3f43b582bf5078a088096b, type: 2}
 --- !u!4 &555101799
 Transform:
   m_ObjectHideFlags: 0
@@ -4258,6 +4260,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f93d48092b92c6646a9878c1865f17ce, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::ThemeTransition
+  snowfallMaterial: {fileID: 2100000, guid: 7abc28427426480b98ad512a693bc061, type: 2}
   sunlight: {fileID: 100291307}
   track: {fileID: 555101798}
 --- !u!1660057539 &9223372036854775807
