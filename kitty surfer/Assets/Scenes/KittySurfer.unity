@@ -498,6 +498,7 @@ GameObject:
   - component: {fileID: 161825538}
   - component: {fileID: 161825537}
   - component: {fileID: 161825541}
+  - component: {fileID: 350000200}
   m_Layer: 0
   m_Name: KittyPlayer
   m_TagString: Untagged
@@ -608,6 +609,7 @@ MonoBehaviour:
   ui: {fileID: 340000005}
   player: {fileID: 161825537}
   shieldVisual: {fileID: 340000006}
+  themeTransition: {fileID: 350000200}
 --- !u!1001 &242998576
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2135,6 +2137,13 @@ MonoBehaviour:
   fish: {fileID: 242998577}
   shield: {fileID: 1558497947}
   bomb: {fileID: 1851100182}
+  winterPine: {fileID: 6682174751510540838, guid: 8437b33386f4f9c44bc85756dbcd2bfc, type: 3}
+  winterCottage: {fileID: 8310850291577489416, guid: 03b2a02bf24e92e439015124cd838c50, type: 3}
+  winterSnowman: {fileID: 9011607324618195357, guid: 6ec31d75ef9c34646a580cd10bc39aba, type: 3}
+  winterFence: {fileID: 3317131169068723934, guid: 717381c37a39c60489a6be5b6483df0d, type: 3}
+  winterStar: {fileID: 3824110197468282073, guid: f4872b50e9e39e3469946219b9ee754b, type: 3}
+  winterSnowball: {fileID: 8476828237768496633, guid: d8b39e1612b32b94d84dfe14087815b2, type: 3}
+  snowMaterial: {fileID: 2100000, guid: cd9a8107b835d40499362c7794c0cb3e, type: 2}
 --- !u!4 &555101799
 Transform:
   m_ObjectHideFlags: 0
@@ -4237,6 +4246,20 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3d037696b00a845ac93a7772b484ec84, type: 3}
+--- !u!114 &350000200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161825536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f93d48092b92c6646a9878c1865f17ce, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ThemeTransition
+  sunlight: {fileID: 100291307}
+  track: {fileID: 555101798}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
