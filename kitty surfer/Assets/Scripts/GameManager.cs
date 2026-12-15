@@ -7,6 +7,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private UIManager ui;
     [SerializeField] private PlayerController player;
     [SerializeField] private GameObject shieldVisual;
+    [SerializeField] private ThemeTransition themeTransition;
 
     private const float HitCooldown = 1f;
     private const float HitFlashDuration = 0.15f;
@@ -122,7 +123,9 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        int steps = Mathf.FloorToInt((transform.position.z - startZ) / UnitsPerPoint);
+        float distance = Mathf.Max(0f, transform.position.z - startZ);
+        if (themeTransition != null) themeTransition.Advance(distance, Time.deltaTime);
+        int steps = Mathf.FloorToInt(distance / UnitsPerPoint);
         if (steps > distanceSteps)
         {
             int multiplier = IsMultiplierActive ? FishMultiplier : 1;

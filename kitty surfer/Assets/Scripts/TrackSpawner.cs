@@ -12,6 +12,17 @@ public class TrackSpawner : MonoBehaviour
     [SerializeField] private Transform fish;
     [SerializeField] private Transform shield;
     [SerializeField] private Transform bomb;
+    [Header("Christmas appearance")]
+    [SerializeField] private GameObject winterPine;
+    [SerializeField] private GameObject winterCottage;
+    [SerializeField] private GameObject winterSnowman;
+    [SerializeField] private GameObject winterFence;
+    [SerializeField] private GameObject winterStar;
+    [SerializeField] private GameObject winterSnowball;
+    [SerializeField] private Material snowMaterial;
+    private GameObject[] dayScenery;
+    private GameObject[] winterScenery;
+    private bool isWinter;
 
     private const int SectionLength = 100;
     private const int SectionCount = 3;
@@ -76,8 +87,20 @@ public class TrackSpawner : MonoBehaviour
             sections[i] = Instantiate(firstSection, position, firstSection.rotation);
         }
 
+        dayScenery = new GameObject[SectionCount];
+        winterScenery = new GameObject[SectionCount];
         for (int i = 0; i < SectionCount; i++)
+        {
+            foreach (Transform child in sections[i].GetComponentsInChildren<Transform>(true))
+                if (child.name.StartsWith("Forest Scenery")) { dayScenery[i] = child.gameObject; break; }
+            Vector3 center = player.position;
+            center.x = playerController.GetLaneX(Middle);
+            float centerX = sections[i].InverseTransformPoint(center).x;
+            if (winterPine != null)
+                winterScenery[i] = WinterScenery.Create(sections[i], centerX, winterPine,
+                    winterCottage, winterSnowman, winterFence, snowMaterial);
             ApplyNextLayout(i);
+        }
     }
 
     private void Update()
@@ -130,10 +153,34 @@ public class TrackSpawner : MonoBehaviour
             Transform obstacle = Instantiate(template, content.transform, false);
             obstacle.localPosition = new Vector3(localLaneX, template.localPosition.y, placement.Z);
             obstacle.gameObject.SetActive(true);
+            GameObject seasonalPrefab = placement.Piece == Piece.Boulder ? winterSnowball
+                : placement.Piece == Piece.Fish ? winterStar : null;
+            if (seasonalPrefab != null)
+            {
+                var appearance = obstacle.gameObject.AddComponent<SeasonalAppearance>();
+                appearance.Configure(seasonalPrefab, placement.Piece == Piece.Boulder ? snowMaterial : null);
+                appearance.SetWinter(isWinter);
+            }
         }
 
         activeLayouts[sectionIndex] = content.transform;
         content.SetActive(true);
+    }
+
+    public void SetWinter(bool winter)
+    {
+        if (isWinter == winter || sections == null) return;
+        isWinter = winter;
+        for (int i = 0; i < sections.Length; i++)
+        {
+            if (winterScenery[i] != null)
+            {
+                if (dayScenery[i] != null) dayScenery[i].SetActive(!winter);
+                winterScenery[i].SetActive(winter);
+            }
+            foreach (var appearance in sections[i].GetComponentsInChildren<SeasonalAppearance>(true))
+                appearance.SetWinter(winter);
+        }
     }
 
     private Layout ChooseLayout(int distance)
