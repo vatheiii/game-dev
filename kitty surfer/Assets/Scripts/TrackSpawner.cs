@@ -12,6 +12,12 @@ public class TrackSpawner : MonoBehaviour
     [SerializeField] private Transform fish;
     [SerializeField] private Transform shield;
     [SerializeField] private Transform bomb;
+    [Header("Tree Line source prefabs")]
+    [SerializeField] private GameObject treeLineLeft;
+    [SerializeField] private GameObject treeLineMiddle;
+    [SerializeField] private GameObject treeLineRight;
+    [SerializeField] private GameObject treeLineMiddleLeft;
+    [SerializeField] private GameObject treeLineMiddleRight;
     [Header("Christmas appearance")]
     [SerializeField] private GameObject winterPine;
     [SerializeField] private GameObject winterCottage;
@@ -30,6 +36,8 @@ public class TrackSpawner : MonoBehaviour
     private const int SectionCount = 3;
     private const int MediumDistance = 250;
     private const int HardDistance = 600;
+    // Conservative reach from a point placement, including visible meshes and spinning pickups.
+    private const float PointPieceHalfDepth = 1.6f;
 
     private const int LaneCount = Right - Left + 1;
 
@@ -37,8 +45,12 @@ public class TrackSpawner : MonoBehaviour
 
     // Unity restores these fields when scripts reload during Play Mode.
     private PlayerController playerController;
+    private Collider playerCollider;
     private Transform[] sections;
     private Transform[] activeLayouts;
+    private float[] recycleAfterZ;
+    private float treeLinePadding;
+    private bool hasTreeLineSources;
     private int oldestSectionIndex;
     private int nextSectionDistance;
     private int easyLaneOffset;
@@ -53,6 +65,12 @@ public class TrackSpawner : MonoBehaviour
             enabled = false;
             return;
         }
+
+        playerCollider = player.GetComponent<Collider>();
+        hasTreeLineSources = treeLineLeft != null && treeLineMiddle != null && treeLineRight != null
+            && treeLineMiddleLeft != null && treeLineMiddleRight != null;
+        float playerDepth = playerCollider != null ? playerCollider.bounds.size.z : 0f;
+        treeLinePadding = playerController.GetTwoLaneChangeDistance() + playerDepth + PointPieceHalfDepth;
 
         Transform[] templates = { leftLog, rightLog, boulder, movingLog, fish, shield, bomb };
         foreach (Transform template in templates)
@@ -74,6 +92,7 @@ public class TrackSpawner : MonoBehaviour
 
         sections = new Transform[SectionCount];
         activeLayouts = new Transform[SectionCount];
+        recycleAfterZ = new float[SectionCount];
         sections[0] = firstSection;
         oldestSectionIndex = 0;
         nextSectionDistance = 0;
@@ -108,10 +127,13 @@ public class TrackSpawner : MonoBehaviour
 
     private void Update()
     {
-        if (sections == null || sections.Length == 0 || activeLayouts == null || activeLayouts.Length != sections.Length)
+        if (sections == null || sections.Length == 0 || activeLayouts == null || activeLayouts.Length != sections.Length
+            || recycleAfterZ == null || recycleAfterZ.Length != sections.Length)
             return;
 
-        while (player.position.z >= sections[oldestSectionIndex].position.z + SectionLength)
+        float playerRearZ = playerCollider != null && playerCollider.enabled
+            ? playerCollider.bounds.min.z : player.position.z;
+        while (playerRearZ > recycleAfterZ[oldestSectionIndex])
         {
             activeLayouts[oldestSectionIndex].gameObject.SetActive(false);
             Destroy(activeLayouts[oldestSectionIndex].gameObject);
@@ -135,12 +157,43 @@ public class TrackSpawner : MonoBehaviour
         // Keep movers inactive until their starting positions have been assigned.
         content.SetActive(false);
         content.transform.SetParent(section, false);
+        float lastContentZ = section.position.z + SectionLength;
+        TreeLinePlacement treeLine = default;
+        bool spawnedTreeLine = false;
+        if (hasTreeLineSources)
+        {
+            treeLine = GetTreeLine(layout, Random.Range(0, isEasy ? LaneCount : 2));
+            // Keep a clear transition band on both ends of the section. Adjacent
+            // layouts can be chosen independently and cannot overlap this line.
+            if (treeLine.StartZ >= treeLinePadding && treeLine.EndZ <= SectionLength - treeLinePadding)
+            {
+                spawnedTreeLine = TreeLineObstacle.TrySpawn(GetTreeLineSource(treeLine.Lanes),
+                    content.transform, playerController, treeLine);
+                if (spawnedTreeLine)
+                    lastContentZ = Mathf.Max(lastContentZ, section.TransformPoint(0f, 0f, treeLine.EndZ).z);
+            }
+        }
+
         foreach (var placement in TrackLayouts.GetPlacements(layout))
         {
             int lane = layout == Layout.MirroredEasy ? -placement.Lane : placement.Lane;
             if (isEasy)
                 lane = (lane - Left + easyLaneOffset) % LaneCount + Left;
 
+            // Reserve every lane in the approach and exit for steering. Safe pickups
+            // can remain in this band, but only in a lane that stays open throughout it.
+            if (spawnedTreeLine && placement.Z >= treeLine.StartZ - treeLinePadding
+                && placement.Z <= treeLine.EndZ + treeLinePadding)
+            {
+                if (placement.Piece != Piece.Fish && placement.Piece != Piece.Shield)
+                    continue;
+                if (treeLine.Blocks(lane))
+                {
+                    for (lane = Left; treeLine.Blocks(lane); lane++) { }
+                }
+            }
+
+            lastContentZ = Mathf.Max(lastContentZ, section.TransformPoint(0f, 0f, placement.Z + PointPieceHalfDepth).z);
             Transform template = placement.Piece switch
             {
                 Piece.Log => lane == Right ? rightLog : leftLog,
@@ -168,8 +221,19 @@ public class TrackSpawner : MonoBehaviour
         }
 
         activeLayouts[sectionIndex] = content.transform;
+        recycleAfterZ[sectionIndex] = lastContentZ;
         content.SetActive(true);
     }
+
+    private GameObject GetTreeLineSource(BlockedLanes lanes) => lanes switch
+    {
+        BlockedLanes.Left => treeLineLeft,
+        BlockedLanes.Middle => treeLineMiddle,
+        BlockedLanes.Right => treeLineRight,
+        BlockedLanes.LeftAndMiddle => treeLineMiddleLeft,
+        BlockedLanes.MiddleAndRight => treeLineMiddleRight,
+        _ => null
+    };
 
     public void SetWinter(bool winter)
     {

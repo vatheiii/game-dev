@@ -1961,6 +1961,21 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1001, guid: 60e17832ca564d01959030b96fa5687b, type: 3}
   m_PrefabInstance: {fileID: 350000100}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &350000200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 161825536}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f93d48092b92c6646a9878c1865f17ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThemeTransition
+  sunlight: {fileID: 100291307}
+  track: {fileID: 555101798}
+  snowfallMaterial: {fileID: 2100000, guid: 7abc28427426480b98ad512a693bc061, type: 2}
 --- !u!4 &378770066 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 9091042374412862250, guid: bdbf811528419b540805cf14dec86df5, type: 3}
@@ -2137,6 +2152,11 @@ MonoBehaviour:
   fish: {fileID: 242998577}
   shield: {fileID: 1558497947}
   bomb: {fileID: 1851100182}
+  treeLineLeft: {fileID: 1909258872555223530, guid: 194508c8256dd4fb2922ccb8324474bd, type: 3}
+  treeLineMiddle: {fileID: 8198480074682580685, guid: 073232e5bb2a649768ca3f268045f38f, type: 3}
+  treeLineRight: {fileID: 7261835584315318522, guid: 0f679f1e0326f4ecfa14e500ab299e75, type: 3}
+  treeLineMiddleLeft: {fileID: 6400284241886174167, guid: cf58be740666e4e50965c0e0ac7e7a95, type: 3}
+  treeLineMiddleRight: {fileID: 8910893447758232457, guid: 0b4e51a5fe60a44d69412f7ffc807259, type: 3}
   winterPine: {fileID: 6682174751510540838, guid: 8437b33386f4f9c44bc85756dbcd2bfc, type: 3}
   winterCottage: {fileID: 8310850291577489416, guid: 03b2a02bf24e92e439015124cd838c50, type: 3}
   winterSnowman: {fileID: 9011607324618195357, guid: 6ec31d75ef9c34646a580cd10bc39aba, type: 3}
@@ -4248,21 +4268,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3d037696b00a845ac93a7772b484ec84, type: 3}
---- !u!114 &350000200
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 161825536}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f93d48092b92c6646a9878c1865f17ce, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::ThemeTransition
-  snowfallMaterial: {fileID: 2100000, guid: 7abc28427426480b98ad512a693bc061, type: 2}
-  sunlight: {fileID: 100291307}
-  track: {fileID: 555101798}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

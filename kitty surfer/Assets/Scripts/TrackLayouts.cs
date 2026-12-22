@@ -7,6 +7,40 @@ internal static class TrackLayouts
     internal enum Layout { Easy, MirroredEasy, Medium, Hard }
     internal enum Piece { Log, Boulder, MovingLog, Fish, Shield, Bomb }
 
+    [System.Flags]
+    internal enum BlockedLanes
+    {
+        Left = 1 << 0,
+        Middle = 1 << 1,
+        Right = 1 << 2,
+        LeftAndMiddle = Left | Middle,
+        MiddleAndRight = Middle | Right
+    }
+
+    internal readonly struct TreeLinePlacement
+    {
+        private const int Length = 20;
+
+        internal readonly int StartZ;
+        internal readonly BlockedLanes Lanes;
+        internal int EndZ => StartZ + Length;
+
+        internal TreeLinePlacement(int startZ, BlockedLanes lanes)
+        {
+            StartZ = startZ;
+            Lanes = lanes;
+        }
+
+        internal bool Blocks(int lane) => (Lanes & (BlockedLanes)(1 << (lane - Left))) != 0;
+    }
+
+    internal static TreeLinePlacement GetTreeLine(Layout layout, int variant) => layout switch
+    {
+        Layout.Medium => new TreeLinePlacement(57, variant == 0 ? BlockedLanes.LeftAndMiddle : BlockedLanes.MiddleAndRight),
+        Layout.Hard => new TreeLinePlacement(61, variant == 0 ? BlockedLanes.LeftAndMiddle : BlockedLanes.MiddleAndRight),
+        _ => new TreeLinePlacement(35, (BlockedLanes)(1 << variant))
+    };
+
     // Each placement gives the distance into the section, the lane, and the object to spawn.
     private static readonly (int Z, int Lane, Piece Piece)[] Easy =
     {

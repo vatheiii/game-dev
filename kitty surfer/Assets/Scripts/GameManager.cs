@@ -159,11 +159,16 @@ public class GameManager : MonoBehaviour
 
     private void OnCollisionEnter(Collision collision)
     {
-        Collider obstacle = collision.collider;
-        if (!runStarted || isGameOver || !obstacle.CompareTag("Obstacle"))
+        if (runStarted && !isGameOver && collision.collider.CompareTag("Obstacle"))
+            ConsumeObstacle(collision.collider);
+    }
+
+    private void ConsumeObstacle(Collider obstacle)
+    {
+        if (!obstacle.enabled)
             return;
 
-        // Let the cat pass the obstacle after contact.
+        // Consume even shielded/cooldown contacts, so the cat can pass through.
         obstacle.enabled = false;
         TakeHit();
     }
@@ -173,7 +178,12 @@ public class GameManager : MonoBehaviour
         if (!runStarted || isGameOver)
             return;
 
-        if (other.CompareTag("Fish"))
+        if (other.CompareTag("Obstacle"))
+        {
+            // A Tree Line has one shared, non-solid hitbox across all blocked lanes.
+            ConsumeObstacle(other);
+        }
+        else if (other.CompareTag("Fish"))
         {
             other.gameObject.SetActive(false);
             multiplierEndTime = Time.time + FishDuration;

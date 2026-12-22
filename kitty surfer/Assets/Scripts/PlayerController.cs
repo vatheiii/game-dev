@@ -48,6 +48,15 @@ public class PlayerController : MonoBehaviour
 
     internal float GetLaneX(int lane) => centerLaneX + lane * laneSpacing;
 
+    internal float GetTwoLaneChangeDistance()
+    {
+        // Allow a quarter second for input/reaction, plus a physics step per lane.
+        const float reactionSeconds = 0.25f;
+        return laneChangeSpeed > 0f
+            ? Mathf.Max(MaxSpeed, forwardSpeed) * (2f * laneSpacing / laneChangeSpeed + reactionSeconds + 2f * Time.fixedDeltaTime)
+            : float.PositiveInfinity;
+    }
+
     internal void BeginSpeedRecovery()
     {
         resumeStartSpeed = Mathf.Max(0f, body.linearVelocity.z) * ResumeSpeedFraction;
