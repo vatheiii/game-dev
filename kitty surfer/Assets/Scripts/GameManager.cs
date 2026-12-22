@@ -213,6 +213,7 @@ public class GameManager : MonoBehaviour
         }
 
         lives--;
+        player.PlayHit();
         damageBlockedUntil = Time.time + HitCooldown;
         ui.SetLives(lives);
 
