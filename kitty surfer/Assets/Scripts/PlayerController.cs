@@ -17,6 +17,8 @@ public class PlayerController : MonoBehaviour
     private const float SpeedRecoveryDuration = 2f;
 
     private Rigidbody body;
+    private Animator catAnimator;
+    private bool isJumping;
     private float centerLaneX;
     private float startZ;
     private int lane;
@@ -27,6 +29,7 @@ public class PlayerController : MonoBehaviour
     private void Awake()
     {
         body = GetComponent<Rigidbody>();
+        catAnimator = GetComponentInChildren<Animator>();
         centerLaneX = transform.position.x;
         startZ = body.position.z;
     }
@@ -84,11 +87,16 @@ public class PlayerController : MonoBehaviour
             recoveryElapsed += Time.fixedDeltaTime;
         }
 
-        if (jumpPressed && velocity.y <= 0f &&
-            Physics.Raycast(body.position + Vector3.up * 0.15f, Vector3.down,
-                0.21f, groundLayers, QueryTriggerInteraction.Ignore))
+        bool grounded = Physics.Raycast(body.position + Vector3.up * 0.15f, Vector3.down,
+            0.21f, groundLayers, QueryTriggerInteraction.Ignore);
+        // The ray can still reach the road during the first step of takeoff.
+        if (isJumping && velocity.y <= 0f && grounded)
+            isJumping = false;
+
+        if (jumpPressed && velocity.y <= 0f && grounded)
         {
             velocity.y = jumpSpeed;
+            isJumping = true;
         }
         else if (velocity.y < 0f)
         {
@@ -98,6 +106,14 @@ public class PlayerController : MonoBehaviour
 
         jumpPressed = false;
         body.linearVelocity = velocity;
+        if (catAnimator != null)
+            catAnimator.SetBool("IsJumping", isJumping);
+    }
+
+    internal void PlayHit()
+    {
+        if (catAnimator != null)
+            catAnimator.SetTrigger("Hit");
     }
 
     private void LateUpdate()
