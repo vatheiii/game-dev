@@ -36,14 +36,12 @@ public class TrackSpawner : MonoBehaviour
     private const int SectionCount = 3;
     private const int MediumDistance = 250;
     private const int HardDistance = 600;
-    // Conservative reach from a point placement, including visible meshes and spinning pickups.
     private const float PointPieceHalfDepth = 1.6f;
 
     private const int LaneCount = Right - Left + 1;
 
     private static int previousRunEasyLaneOffset = -1;
 
-    // Unity restores these fields when scripts reload during Play Mode.
     private PlayerController playerController;
     private Collider playerCollider;
     private Transform[] sections;
@@ -83,7 +81,6 @@ public class TrackSpawner : MonoBehaviour
             }
         }
 
-        // Move the scene's original obstacles out of the ground before cloning it.
         GameObject templateRoot = new GameObject("Obstacle Templates");
         templateRoot.SetActive(false);
         templateRoot.transform.SetParent(transform, false);
@@ -154,7 +151,6 @@ public class TrackSpawner : MonoBehaviour
 
         Transform section = sections[sectionIndex];
         GameObject content = new GameObject(layout.ToString());
-        // Keep movers inactive until their starting positions have been assigned.
         content.SetActive(false);
         content.transform.SetParent(section, false);
         float lastContentZ = section.position.z + SectionLength;
@@ -163,8 +159,6 @@ public class TrackSpawner : MonoBehaviour
         if (hasTreeLineSources)
         {
             treeLine = GetTreeLine(layout, Random.Range(0, isEasy ? LaneCount : 2));
-            // Keep a clear transition band on both ends of the section. Adjacent
-            // layouts can be chosen independently and cannot overlap this line.
             if (treeLine.StartZ >= treeLinePadding && treeLine.EndZ <= SectionLength - treeLinePadding)
             {
                 spawnedTreeLine = TreeLineObstacle.TrySpawn(GetTreeLineSource(treeLine.Lanes),
@@ -180,8 +174,6 @@ public class TrackSpawner : MonoBehaviour
             if (isEasy)
                 lane = (lane - Left + easyLaneOffset) % LaneCount + Left;
 
-            // Reserve every lane in the approach and exit for steering. Safe pickups
-            // can remain in this band, but only in a lane that stays open throughout it.
             if (spawnedTreeLine && placement.Z >= treeLine.StartZ - treeLinePadding
                 && placement.Z <= treeLine.EndZ + treeLinePadding)
             {
@@ -241,7 +233,6 @@ public class TrackSpawner : MonoBehaviour
         isWinter = winter;
         for (int i = 0; i < sections.Length; i++)
         {
-            // Scene unloading does not guarantee the theme is destroyed first.
             if (sections[i] == null) continue;
             if (winterScenery[i] != null)
             {
