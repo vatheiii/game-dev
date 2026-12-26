@@ -8,6 +8,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private PlayerController player;
     [SerializeField] private GameObject shieldVisual;
     [SerializeField] private ThemeTransition themeTransition;
+    [SerializeField] private SceneMusic sceneMusic;
 
     private const float HitCooldown = 1f;
     private const float HitFlashDuration = 0.15f;
@@ -61,6 +62,10 @@ public class GameManager : MonoBehaviour
         var savedMap = (MapType)PlayerPrefs.GetInt(MapKey);
         SelectedMap = IsPlayable(savedMap) ? savedMap : MapType.Forest;
         themeTransition.ApplyMap(SelectedMap, menuPreview: true);
+        if (sceneMusic == null)
+            Debug.LogError("SceneMusic is not assigned to GameManager.", this);
+        else
+            sceneMusic.PlayMapMusic(SelectedMap);
         ui.Initialize(this, leaderboard, PlayerPrefs.GetString(PlayerNameKey, ""));
         startZ = transform.position.z;
         ui.SetLives(lives);
@@ -87,6 +92,10 @@ public class GameManager : MonoBehaviour
         PlayerPrefs.SetInt(MapKey, (int)map);
         PlayerPrefs.Save();
         themeTransition.ApplyMap(map, menuPreview: true);
+        if (sceneMusic == null)
+            Debug.LogError("SceneMusic is not assigned to GameManager.", this);
+        else
+            sceneMusic.PlayMapMusic(map);
     }
 
     public void StartRun()

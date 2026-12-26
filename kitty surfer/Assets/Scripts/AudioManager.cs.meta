@@ -1,0 +1,14 @@
+fileFormatVersion: 2
+guid: 871f3d3ef8f970d4495806abc2bc372f
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - audioSource: {instanceID: 0}
+  - originalMusic: {fileID: 8300000, guid: dcdd014fc61c83741846b2ac2e67ee6a, type: 3}
+  - christmasMusic: {fileID: 8300000, guid: ff78f4618ecb26b4db0a7b0470d3df4c, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
