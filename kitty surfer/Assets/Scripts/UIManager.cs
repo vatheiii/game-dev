@@ -20,6 +20,12 @@ public class UIManager : MonoBehaviour
     [SerializeField] private TMP_Text pauseLabel;
 
     [SerializeField] private TMP_InputField nameInput;
+    [SerializeField] private Button chooseMapButton;
+    [SerializeField] private TMP_Text selectedMapLabel;
+    [SerializeField] private GameObject mapScreen;
+    [SerializeField] private Button forestButton;
+    [SerializeField] private Button christmasButton;
+    [SerializeField] private Button mapBackButton;
     [SerializeField] private Button menuLeaderboard;
     [SerializeField] private Button resultsLeaderboard;
     [SerializeField] private TMP_Text resultName;
@@ -32,6 +38,9 @@ public class UIManager : MonoBehaviour
 
     private readonly LeaderboardRow[] rows = new LeaderboardRow[10];
     private LeaderboardManager leaderboard;
+    private GameManager game;
+    private Outline forestBorder;
+    private Outline christmasBorder;
     private int playerRank;
 
     private int lastShieldTenths = -1;
@@ -42,23 +51,68 @@ public class UIManager : MonoBehaviour
     public void SetLives(int lives) => livesText.text = $"Lives: {lives}";
     public void SetScore(int score) => scoreText.text = $"Score: {score}";
     public void SetBestScore(int bestScore) => bestScoreText.text = $"Best: {bestScore}";
-    public void Initialize(LeaderboardManager scores, string lastName)
+    public void Initialize(GameManager manager, LeaderboardManager scores, string lastName)
     {
+        game = manager;
         leaderboard = scores;
+        mapScreen.SetActive(false);
+        forestBorder = AddBorder(forestButton);
+        christmasBorder = AddBorder(christmasButton);
+        chooseMapButton.onClick.AddListener(OpenMaps);
+        forestButton.onClick.AddListener(() => ChooseMap(MapType.Forest));
+        christmasButton.onClick.AddListener(() => ChooseMap(MapType.Christmas));
+        mapBackButton.onClick.AddListener(CloseMaps);
         gameOverPanel.SetActive(false);
         leaderboardPanel.SetActive(false);
         SetStartScreen(true);
         nameInput.text = LeaderboardManager.IsValidName(lastName) ? lastName.Trim() : "";
-        ValidateName(nameInput.text);
-        nameInput.onValueChanged.AddListener(ValidateName);
+        RefreshMap();
+        nameInput.onValueChanged.AddListener(ValidateStart);
         menuLeaderboard.onClick.AddListener(OpenLeaderboard);
         resultsLeaderboard.onClick.AddListener(OpenLeaderboard);
         backButton.onClick.AddListener(CloseLeaderboard);
     }
 
-    private void ValidateName(string value)
+    private static Outline AddBorder(Button button)
     {
-        playButton.interactable = LeaderboardManager.IsValidName(value);
+        var border = button.gameObject.AddComponent<Outline>();
+        border.effectColor = Color.white;
+        border.effectDistance = new Vector2(5f, -5f);
+        return border;
+    }
+
+    private void OpenMaps()
+    {
+        startScreen.SetActive(false);
+        mapScreen.SetActive(true);
+        (game.SelectedMap == MapType.Christmas ? christmasButton : forestButton).Select();
+    }
+
+    private void ChooseMap(MapType map)
+    {
+        game.SelectMap(map);
+        RefreshMap();
+        CloseMaps();
+    }
+
+    private void CloseMaps()
+    {
+        mapScreen.SetActive(false);
+        SetStartScreen(true);
+        chooseMapButton.Select();
+    }
+
+    private void RefreshMap()
+    {
+        selectedMapLabel.text = game.HasMap ? game.SelectedMap.ToString() : "Select a map";
+        forestBorder.enabled = game.SelectedMap == MapType.Forest;
+        christmasBorder.enabled = game.SelectedMap == MapType.Christmas;
+        ValidateStart(nameInput.text);
+    }
+
+    private void ValidateStart(string value)
+    {
+        playButton.interactable = game.HasMap && LeaderboardManager.IsValidName(value);
     }
 
     public bool TryGetPlayerName(out string name)

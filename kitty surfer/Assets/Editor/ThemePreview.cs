@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-// An Editor-only shortcut for reviewing scenery without playing through 200 meters.
+// An Editor-only shortcut for reviewing scenery from the menu without changing the saved map.
 public static class ThemePreview
 {
     [MenuItem("Tools/Kitty Surfer/Preview Christmas In Play Mode")]
@@ -13,11 +13,11 @@ public static class ThemePreview
             return;
         }
         var theme = Object.FindFirstObjectByType<ThemeTransition>();
-        var game = Object.FindFirstObjectByType<GameManager>();
-        if (theme == null || game == null) return;
-        game.StartRun();
-        game.PauseGame();
-        theme.Advance(ThemeProgress.TriggerDistance, ThemeProgress.Duration);
-        Debug.Log("Christmas preview is paused. Exit Play Mode to restore daytime.");
+        if (theme == null || Time.timeScale != 0f || Object.FindFirstObjectByType<TMPro.TMP_InputField>() == null)
+        {
+            Debug.Log("Open the main menu to preview Christmas.");
+            return;
+        }
+        theme.ApplyMap(MapType.Christmas, menuPreview: true);
     }
 }
