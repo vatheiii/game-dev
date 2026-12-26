@@ -15,6 +15,10 @@ public class GameManager : MonoBehaviour
     private const float UnitsPerPoint = 10f;
     // The original anonymous "BestScore" stays untouched.
     private const string PlayerNameKey = "KittySurfer.PlayerName";
+    private const string MapKey = "KittySurfer.SelectedMap";
+    public MapType SelectedMap { get; private set; }
+    public bool HasMap => IsPlayable(SelectedMap);
+
     private const float FishDuration = 5f;
     private const int FishMultiplier = 2;
     private const float ShieldDuration = 5f;
@@ -54,7 +58,10 @@ public class GameManager : MonoBehaviour
         player.enabled = false;
         Time.timeScale = 0f;
         leaderboard = new LeaderboardManager();
-        ui.Initialize(leaderboard, PlayerPrefs.GetString(PlayerNameKey, ""));
+        var savedMap = (MapType)PlayerPrefs.GetInt(MapKey);
+        SelectedMap = IsPlayable(savedMap) ? savedMap : MapType.Forest;
+        themeTransition.ApplyMap(SelectedMap, menuPreview: true);
+        ui.Initialize(this, leaderboard, PlayerPrefs.GetString(PlayerNameKey, ""));
         startZ = transform.position.z;
         ui.SetLives(lives);
         ui.SetScore(score);
@@ -67,11 +74,27 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    private static bool IsPlayable(MapType map)
+    {
+        return map == MapType.Forest || map == MapType.Christmas;
+    }
+
+    public void SelectMap(MapType map)
+    {
+        if (runStarted || !IsPlayable(map)) return;
+
+        SelectedMap = map;
+        PlayerPrefs.SetInt(MapKey, (int)map);
+        PlayerPrefs.Save();
+        themeTransition.ApplyMap(map, menuPreview: true);
+    }
+
     public void StartRun()
     {
-        if (runStarted || !ui.TryGetPlayerName(out string name))
+        if (runStarted || !HasMap || !ui.TryGetPlayerName(out string name))
             return;
 
+        themeTransition.ApplyMap(SelectedMap, menuPreview: false);
         currentPlayer = name;
         PlayerPrefs.SetString(PlayerNameKey, name);
         PlayerPrefs.Save();
@@ -125,7 +148,6 @@ public class GameManager : MonoBehaviour
         }
 
         float distance = Mathf.Max(0f, transform.position.z - startZ);
-        if (themeTransition != null) themeTransition.Advance(distance, Time.deltaTime);
         int steps = Mathf.FloorToInt(distance / UnitsPerPoint);
         if (steps > distanceSteps)
         {

@@ -120,6 +120,7 @@ public class TrackSpawner : MonoBehaviour
                     christmasLightMaterial, christmasOrnamentMaterial);
             ApplyNextLayout(i);
         }
+        SetWinter(isWinter);
     }
 
     private void Update()
@@ -229,8 +230,9 @@ public class TrackSpawner : MonoBehaviour
 
     public void SetWinter(bool winter)
     {
-        if (isWinter == winter || sections == null) return;
+        // GameManager may restore the map before our Start builds the sections.
         isWinter = winter;
+        if (sections == null) return;
         for (int i = 0; i < sections.Length; i++)
         {
             if (sections[i] == null) continue;

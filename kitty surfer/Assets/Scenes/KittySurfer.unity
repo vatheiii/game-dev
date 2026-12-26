@@ -869,6 +869,12 @@ MonoBehaviour:
   pauseMessage: {fileID: 340000040}
   pauseLabel: {fileID: 340000046}
   nameInput: {fileID: 780300}
+  chooseMapButton: {fileID: 781001}
+  selectedMapLabel: {fileID: 781002}
+  mapScreen: {fileID: 781003}
+  forestButton: {fileID: 781004}
+  christmasButton: {fileID: 781005}
+  mapBackButton: {fileID: 781006}
   menuLeaderboard: {fileID: 780301}
   resultsLeaderboard: {fileID: 780004}
   resultName: {fileID: 780023}
@@ -6505,6 +6511,83 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1001 &781000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3178428715848348319, guid: fd3c321d14954d038346fd38e3c17a99, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fd3c321d14954d038346fd38e3c17a99, type: 3}
+--- !u!114 &781001 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 771004, guid: fbc9d69ebfd0c0342a17ad22c8d82194, type: 3}
+  m_PrefabInstance: {fileID: 340000010}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &781002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 771023, guid: fbc9d69ebfd0c0342a17ad22c8d82194, type: 3}
+  m_PrefabInstance: {fileID: 340000010}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &781003 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3178428715848348319, guid: fd3c321d14954d038346fd38e3c17a99, type: 3}
+  m_PrefabInstance: {fileID: 781000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &781004 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6207466991444887521, guid: fd3c321d14954d038346fd38e3c17a99, type: 3}
+  m_PrefabInstance: {fileID: 781000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &781005 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 770004, guid: fd3c321d14954d038346fd38e3c17a99, type: 3}
+  m_PrefabInstance: {fileID: 781000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &781006 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 771004, guid: fd3c321d14954d038346fd38e3c17a99, type: 3}
+  m_PrefabInstance: {fileID: 781000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -6519,3 +6602,4 @@ SceneRoots:
   - {fileID: 555101799}
   - {fileID: 894120249}
   - {fileID: 340000010}
+  - {fileID: 781000}

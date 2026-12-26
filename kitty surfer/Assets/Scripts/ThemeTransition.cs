@@ -5,12 +5,10 @@ public class ThemeTransition : MonoBehaviour
     [SerializeField] private Light sunlight;
     [SerializeField] private TrackSpawner track;
     [SerializeField] private Material snowfallMaterial;
-    private readonly ThemeProgress clock = new ThemeProgress();
     private Color dayLight, dayFog, dayAmbient;
     private float dayIntensity;
     private ParticleSystem snow;
     private Material snowMaterial;
-    public float Progress => clock.Progress;
 
     private void Awake()
     {
@@ -23,25 +21,28 @@ public class ThemeTransition : MonoBehaviour
         dayAmbient = RenderSettings.ambientLight;
     }
 
-    // Called only by GameManager during active gameplay. Scaled time freezes on pause.
-    public void Advance(float distance, float scaledDeltaTime)
+    public void ApplyMap(MapType map, bool menuPreview)
     {
-        clock.Advance(distance, scaledDeltaTime);
-        float blend = Mathf.SmoothStep(0f, 1f, Progress);
+        bool winter = map == MapType.Christmas;
         if (sunlight != null)
         {
-            sunlight.color = Color.Lerp(dayLight, new Color(0.78f, 0.87f, 1f), blend);
-            sunlight.intensity = Mathf.Lerp(dayIntensity, dayIntensity * 0.9f, blend);
+            sunlight.color = winter ? new Color(0.78f, 0.87f, 1f) : dayLight;
+            sunlight.intensity = winter ? dayIntensity * 0.9f : dayIntensity;
         }
-        RenderSettings.fogColor = Color.Lerp(dayFog, new Color(0.72f, 0.82f, 0.91f), blend);
-        RenderSettings.ambientLight = Color.Lerp(dayAmbient, new Color(0.56f, 0.64f, 0.74f), blend);
-        if (Progress > 0f && snow == null) CreateSnow();
-        if (snow != null)
+        RenderSettings.fogColor = winter ? new Color(0.72f, 0.82f, 0.91f) : dayFog;
+        RenderSettings.ambientLight = winter ? new Color(0.56f, 0.64f, 0.74f) : dayAmbient;
+        if (track != null) track.SetWinter(winter);
+
+        if (!winter)
         {
-            var emission = snow.emission;
-            emission.rateOverTime = 70f * blend;
+            if (snow != null) snow.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            return;
         }
-        if (track != null) track.SetWinter(Progress >= 0.5f);
+
+        if (snow == null) CreateSnow();
+        var main = snow.main;
+        main.useUnscaledTime = menuPreview;
+        if (!snow.isPlaying) snow.Play();
     }
 
     private void CreateSnow()
@@ -59,7 +60,7 @@ public class ThemeTransition : MonoBehaviour
         main.startSize = new ParticleSystem.MinMaxCurve(0.035f, 0.09f);
         main.startColor = new Color(0.95f, 0.98f, 1f, 0.8f);
         main.simulationSpace = ParticleSystemSimulationSpace.World;
-        main.useUnscaledTime = false;
+        main.prewarm = true;
         var shape = snow.shape;
         shape.shapeType = ParticleSystemShapeType.Box;
         shape.scale = new Vector3(26f, 1f, 55f);
@@ -70,7 +71,7 @@ public class ThemeTransition : MonoBehaviour
         velocity.y = -1.5f;
         velocity.z = -0.15f;
         var emission = snow.emission;
-        emission.rateOverTime = 0f;
+        emission.rateOverTime = 70f;
         if (snowfallMaterial != null)
             root.GetComponent<ParticleSystemRenderer>().sharedMaterial = snowfallMaterial;
         else
@@ -83,19 +84,10 @@ public class ThemeTransition : MonoBehaviour
                 root.GetComponent<ParticleSystemRenderer>().sharedMaterial = snowMaterial;
             }
         }
-        snow.Play();
     }
 
-    public void ResetTheme()
+    private void OnDestroy()
     {
-        clock.Reset();
-        if (sunlight != null) { sunlight.color = dayLight; sunlight.intensity = dayIntensity; }
-        RenderSettings.fogColor = dayFog;
-        RenderSettings.ambientLight = dayAmbient;
-        if (snow != null) { Destroy(snow.gameObject); snow = null; }
         if (snowMaterial != null) Destroy(snowMaterial);
-        if (track != null) track.SetWinter(false);
     }
-
-    private void OnDestroy() => ResetTheme();
 }
