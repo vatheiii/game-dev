@@ -13,7 +13,8 @@ public class GameManager : MonoBehaviour
     private const float HitFlashDuration = 0.15f;
     private const float HitShieldFadeDuration = 0.2f;
     private const float UnitsPerPoint = 10f;
-    private const string BestScoreKey = "BestScore";
+    // The original anonymous "BestScore" stays untouched.
+    private const string PlayerNameKey = "KittySurfer.PlayerName";
     private const float FishDuration = 5f;
     private const int FishMultiplier = 2;
     private const float ShieldDuration = 5f;
@@ -25,7 +26,8 @@ public class GameManager : MonoBehaviour
     private float damageBlockedUntil;
     private float startZ;
     private int score;
-    private int bestScore;
+    private string currentPlayer;
+    private LeaderboardManager leaderboard;
     private bool runStarted;
     private bool isGameOver;
     private bool isPaused;
@@ -49,10 +51,11 @@ public class GameManager : MonoBehaviour
         shieldRenderer = shieldVisual.GetComponent<Renderer>();
         shieldColor = shieldRenderer.sharedMaterial.GetColor(BaseColor);
         effectColors = new MaterialPropertyBlock();
-        ui.SetGameOver(false);
+        player.enabled = false;
+        Time.timeScale = 0f;
+        leaderboard = new LeaderboardManager();
+        ui.Initialize(leaderboard, PlayerPrefs.GetString(PlayerNameKey, ""));
         startZ = transform.position.z;
-        bestScore = PlayerPrefs.GetInt(BestScoreKey, 0);
-        ui.SetBestScore(bestScore);
         ui.SetLives(lives);
         ui.SetScore(score);
         RefreshEffects();
@@ -62,19 +65,17 @@ public class GameManager : MonoBehaviour
             replayRequested = false;
             StartRun();
         }
-        else
-        {
-            player.enabled = false;
-            Time.timeScale = 0f;
-            ui.SetStartScreen(true);
-        }
     }
 
     public void StartRun()
     {
-        if (runStarted)
+        if (runStarted || !ui.TryGetPlayerName(out string name))
             return;
 
+        currentPlayer = name;
+        PlayerPrefs.SetString(PlayerNameKey, name);
+        PlayerPrefs.Save();
+        ui.SetBestScore(leaderboard.GetPersonalBest(name));
         runStarted = true;
         ui.SetStartScreen(false);
         ui.SetPauseControls(canPause: true);
@@ -222,11 +223,11 @@ public class GameManager : MonoBehaviour
         if (!isGameOver)
             return;
 
-        SaveBestScore();
-        ui.SetPauseControls(canPause: false);
-        ui.SetGameOver(true);
         player.enabled = false;
         Time.timeScale = 0f;
+        bool newBest = leaderboard.RegisterScore(currentPlayer, score);
+        ui.SetPauseControls(canPause: false);
+        ui.ShowResults(currentPlayer, score, newBest);
     }
 
     private void RefreshEffects()
@@ -265,15 +266,10 @@ public class GameManager : MonoBehaviour
         shieldRenderer.SetPropertyBlock(effectColors);
     }
 
-    private void SaveBestScore()
+    public void MainMenu()
     {
-        if (score <= bestScore)
-            return;
-
-        bestScore = score;
-        PlayerPrefs.SetInt(BestScoreKey, bestScore);
-        PlayerPrefs.Save();
-        ui.SetBestScore(bestScore);
+        replayRequested = false;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void QuitGame()
@@ -289,7 +285,6 @@ public class GameManager : MonoBehaviour
     public void Replay()
     {
         replayRequested = true;
-        Time.timeScale = 1f;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
