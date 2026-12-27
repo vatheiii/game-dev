@@ -2341,6 +2341,116 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!1001 &782000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3178428715848348319, guid: 44cb1fa7c67247e194762cd90dad9bce, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 44cb1fa7c67247e194762cd90dad9bce, type: 3}
+--- !u!114 &782001 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 772004, guid: fbc9d69ebfd0c0342a17ad22c8d82194, type: 3}
+  m_PrefabInstance: {fileID: 340000010}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &782002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 772023, guid: fbc9d69ebfd0c0342a17ad22c8d82194, type: 3}
+  m_PrefabInstance: {fileID: 340000010}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &782003 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3178428715848348319, guid: 44cb1fa7c67247e194762cd90dad9bce, type: 3}
+  m_PrefabInstance: {fileID: 782000}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &782004 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 770004, guid: 44cb1fa7c67247e194762cd90dad9bce, type: 3}
+  m_PrefabInstance: {fileID: 782000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &782005 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 773004, guid: 44cb1fa7c67247e194762cd90dad9bce, type: 3}
+  m_PrefabInstance: {fileID: 782000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &782006 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 774004, guid: 44cb1fa7c67247e194762cd90dad9bce, type: 3}
+  m_PrefabInstance: {fileID: 782000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &782007 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 775004, guid: 44cb1fa7c67247e194762cd90dad9bce, type: 3}
+  m_PrefabInstance: {fileID: 782000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &782008 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 771004, guid: 44cb1fa7c67247e194762cd90dad9bce, type: 3}
+  m_PrefabInstance: {fileID: 782000}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &782009 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 772033, guid: fbc9d69ebfd0c0342a17ad22c8d82194, type: 3}
+  m_PrefabInstance: {fileID: 340000010}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1344c3c82d62a2a41a3576d8abb8e3ea, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
 --- !u!1001 &781000
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2798,6 +2908,7 @@ GameObject:
   - component: {fileID: 161825538}
   - component: {fileID: 161825537}
   - component: {fileID: 161825541}
+  - component: {fileID: 782010}
   - component: {fileID: 350000200}
   m_Layer: 0
   m_Name: KittyPlayer
@@ -2877,6 +2988,19 @@ Rigidbody:
   m_Interpolate: 1
   m_Constraints: 112
   m_CollisionDetection: 2
+--- !u!114 &782010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_GameObject: {fileID: 161825536}
+  m_Enabled: 1
+  m_Script: {fileID: 11500000, guid: 3c4bcd28b81542079eea715022f73ab1, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::KittySelector
+  original: {fileID: 378770066}
+  fatCatPrefab: {fileID: 300, guid: 3cff3cebd4a8944ca9b8ce272e436a4c, type: 3}
+  white: {fileID: 2100000, guid: 3290de82b07da3e512121e1a127f9e8c, type: 2}
+  black: {fileID: 2100000, guid: 0addd8e9f6304d2e24b3f725bab58391, type: 2}
+  calico: {fileID: 2100000, guid: adf534378d427cad1db1a71bfc6310dc, type: 2}
 --- !u!4 &161825540
 Transform:
   m_ObjectHideFlags: 0
@@ -2908,6 +3032,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   ui: {fileID: 340000005}
   player: {fileID: 161825537}
+  kitties: {fileID: 782010}
   shieldVisual: {fileID: 340000006}
   themeTransition: {fileID: 350000200}
   sceneMusic: {fileID: 294735739}
@@ -3245,6 +3370,16 @@ MonoBehaviour:
   pauseMessage: {fileID: 340000040}
   pauseLabel: {fileID: 340000046}
   nameInput: {fileID: 780300}
+  chooseKittyButton: {fileID: 782001}
+  selectedKittyLabel: {fileID: 782002}
+  kittyScreen: {fileID: 782003}
+  kittyCards:
+  - {fileID: 782004}
+  - {fileID: 782005}
+  - {fileID: 782006}
+  - {fileID: 782007}
+  kittyBackButton: {fileID: 782008}
+  menuKitty: {fileID: 782009}
   chooseMapButton: {fileID: 781001}
   selectedMapLabel: {fileID: 781002}
   mapScreen: {fileID: 781003}
@@ -6688,4 +6823,5 @@ SceneRoots:
   - {fileID: 894120249}
   - {fileID: 340000010}
   - {fileID: 781000}
+  - {fileID: 782000}
   - {fileID: 294735740}

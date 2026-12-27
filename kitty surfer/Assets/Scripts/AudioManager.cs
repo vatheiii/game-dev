@@ -2,12 +2,12 @@ using UnityEngine;
 
 public class AudioManager : MonoBehaviour
 {
-    public static AudioManager instance;
+    private static AudioManager instance;
 
-    public AudioSource audioSource;
+    [SerializeField] private AudioSource audioSource;
 
-    public AudioClip originalMusic;
-    public AudioClip christmasMusic;
+    [SerializeField] private AudioClip originalMusic;
+    [SerializeField] private AudioClip christmasMusic;
 
     private void Awake()
     {

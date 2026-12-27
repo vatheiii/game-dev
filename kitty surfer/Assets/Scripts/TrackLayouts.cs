@@ -31,15 +31,27 @@ internal static class TrackLayouts
             Lanes = lanes;
         }
 
-        internal bool Blocks(int lane) => (Lanes & (BlockedLanes)(1 << (lane - Left))) != 0;
+        internal bool Blocks(int lane)
+        {
+            // The three flags correspond to lanes -1, 0 and 1.
+            int bitIndex = lane - Left;
+            BlockedLanes laneFlag = (BlockedLanes)(1 << bitIndex);
+            return (Lanes & laneFlag) != 0;
+        }
     }
 
-    internal static TreeLinePlacement GetTreeLine(Layout layout, int variant) => layout switch
+    internal static TreeLinePlacement GetTreeLine(Layout layout, int variant)
     {
-        Layout.Medium => new TreeLinePlacement(57, variant == 0 ? BlockedLanes.LeftAndMiddle : BlockedLanes.MiddleAndRight),
-        Layout.Hard => new TreeLinePlacement(61, variant == 0 ? BlockedLanes.LeftAndMiddle : BlockedLanes.MiddleAndRight),
-        _ => new TreeLinePlacement(35, (BlockedLanes)(1 << variant))
-    };
+        if (layout == Layout.Medium || layout == Layout.Hard)
+        {
+            int startZ = layout == Layout.Medium ? 57 : 61;
+            BlockedLanes pair = variant == 0 ? BlockedLanes.LeftAndMiddle : BlockedLanes.MiddleAndRight;
+            return new TreeLinePlacement(startZ, pair);
+        }
+
+        BlockedLanes singleLane = (BlockedLanes)(1 << variant);
+        return new TreeLinePlacement(35, singleLane);
+    }
 
     // Each placement gives the distance into the section, the lane, and the object to spawn.
     private static readonly (int Z, int Lane, Piece Piece)[] Easy =

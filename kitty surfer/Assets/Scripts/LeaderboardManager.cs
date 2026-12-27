@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class LeaderboardManager
 {
+    private const int MaxNameLength = 12;
     private const string ScoresKey = "KittySurfer.Leaderboard";
     private static readonly StringComparer Names = StringComparer.OrdinalIgnoreCase;
 
@@ -17,10 +18,15 @@ public class LeaderboardManager
 
     public static bool IsValidName(string name)
     {
-        return !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= 12;
+        return !string.IsNullOrWhiteSpace(name) && name.Trim().Length <= MaxNameLength;
     }
 
     public LeaderboardManager()
+    {
+        LoadScores();
+    }
+
+    private void LoadScores()
     {
         string json = PlayerPrefs.GetString(ScoresKey, "");
         if (string.IsNullOrWhiteSpace(json))
@@ -51,23 +57,28 @@ public class LeaderboardManager
             return false;
 
         SortScores();
+        SaveScores();
+        return true;
+    }
+
+    private void SaveScores()
+    {
         PlayerPrefs.SetString(ScoresKey, JsonUtility.ToJson(records));
         PlayerPrefs.Save();
-        return true;
     }
 
     private bool UpdateRecord(string name, int score)
     {
-        PlayerScore entry = FindPlayer(name);
-        if (entry == null)
+        int index = FindPlayerIndex(name);
+        if (index < 0)
         {
-            entry = new PlayerScore { playerName = name };
-            records.players.Add(entry);
+            records.players.Add(new PlayerScore { playerName = name, highScore = score });
+            return true;
         }
-        else if (score <= entry.highScore)
-        {
+
+        PlayerScore entry = records.players[index];
+        if (score <= entry.highScore)
             return false;
-        }
 
         entry.highScore = score;
         return true;
@@ -75,21 +86,48 @@ public class LeaderboardManager
 
     private void SortScores()
     {
-        records.players.Sort((a, b) =>
-        {
-            int order = b.highScore.CompareTo(a.highScore);
-            return order != 0 ? order : Names.Compare(a.playerName, b.playerName);
-        });
+        records.players.Sort(CompareScores);
     }
 
-    private PlayerScore FindPlayer(string name) =>
-        records.players.Find(entry => Names.Equals(entry.playerName, name));
+    private static int CompareScores(PlayerScore first, PlayerScore second)
+    {
+        int scoreOrder = second.highScore.CompareTo(first.highScore);
+        if (scoreOrder != 0)
+            return scoreOrder;
 
-    public int GetPersonalBest(string name) => FindPlayer(name)?.highScore ?? 0;
+        // Ties are listed alphabetically, with a separate rank for each player.
+        return Names.Compare(first.playerName, second.playerName);
+    }
 
-    public int GetRank(string name) =>
-        records.players.FindIndex(entry => Names.Equals(entry.playerName, name)) + 1;
+    private int FindPlayerIndex(string name)
+    {
+        for (int i = 0; i < records.players.Count; i++)
+        {
+            if (Names.Equals(records.players[i].playerName, name))
+                return i;
+        }
 
-    public List<PlayerScore> GetTopTen() =>
-        records.players.GetRange(0, Math.Min(10, records.players.Count));
+        return -1;
+    }
+
+    public int GetPersonalBest(string name)
+    {
+        int index = FindPlayerIndex(name);
+        if (index < 0)
+            return 0;
+
+        return records.players[index].highScore;
+    }
+
+    public int GetRank(string name)
+    {
+        // Ranks start at one, so a missing player has rank zero.
+        return FindPlayerIndex(name) + 1;
+    }
+
+    public List<PlayerScore> GetTopTen()
+    {
+        int count = Math.Min(10, records.players.Count);
+        return records.players.GetRange(0, count);
+    }
 }
