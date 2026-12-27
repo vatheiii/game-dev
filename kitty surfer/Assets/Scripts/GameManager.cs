@@ -4,12 +4,6 @@ using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    [SerializeField] private UIManager ui;
-    [SerializeField] private PlayerController player;
-    [SerializeField] private GameObject shieldVisual;
-    [SerializeField] private ThemeTransition themeTransition;
-    [SerializeField] private SceneMusic sceneMusic;
-
     private const float HitCooldown = 1f;
     private const float HitFlashDuration = 0.15f;
     private const float HitShieldFadeDuration = 0.2f;
@@ -17,15 +11,22 @@ public class GameManager : MonoBehaviour
     // The original anonymous "BestScore" stays untouched.
     private const string PlayerNameKey = "KittySurfer.PlayerName";
     private const string MapKey = "KittySurfer.SelectedMap";
-    public MapType SelectedMap { get; private set; }
-    public bool HasMap => IsPlayable(SelectedMap);
-
     private const float FishDuration = 5f;
     private const int FishMultiplier = 2;
     private const float ShieldDuration = 5f;
     private const int ResumeCountdownDuration = 3;
     private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
     private static readonly Color HitFlashColor = new Color(1f, 0.34f, 0.27f);
+    [Header("Gameplay")]
+    [SerializeField] private UIManager ui;
+    [SerializeField] private PlayerController player;
+    [SerializeField] private GameObject shieldVisual;
+    [SerializeField] private KittySelector kitties;
+
+    [Header("Environment")]
+    [SerializeField] private ThemeTransition themeTransition;
+    [SerializeField] private SceneMusic sceneMusic;
+
     private static bool replayRequested;
     private int lives = 3;
     private float damageBlockedUntil;
@@ -41,32 +42,32 @@ public class GameManager : MonoBehaviour
     private int distanceSteps;
     private float multiplierEndTime;
     private float shieldEndTime;
-    private SkinnedMeshRenderer kittyRenderer;
     private Renderer shieldRenderer;
     private Color shieldColor;
     private MaterialPropertyBlock effectColors;
     private bool hitFlashActive;
+
+    public MapType SelectedMap { get; private set; }
+    public bool HasMap => IsPlayable(SelectedMap);
+
+    public KittySelector Kitties => kitties;
 
     private bool IsMultiplierActive => Time.time < multiplierEndTime;
     private bool IsShieldActive => Time.time < shieldEndTime;
 
     private void Start()
     {
-        kittyRenderer = GetComponentInChildren<SkinnedMeshRenderer>();
+        kitties.Restore();
         shieldRenderer = shieldVisual.GetComponent<Renderer>();
         shieldColor = shieldRenderer.sharedMaterial.GetColor(BaseColor);
         effectColors = new MaterialPropertyBlock();
         player.enabled = false;
         Time.timeScale = 0f;
         leaderboard = new LeaderboardManager();
-        var savedMap = (MapType)PlayerPrefs.GetInt(MapKey);
-        SelectedMap = IsPlayable(savedMap) ? savedMap : MapType.Forest;
-        themeTransition.ApplyMap(SelectedMap, menuPreview: true);
-        if (sceneMusic == null)
-            Debug.LogError("SceneMusic is not assigned to GameManager.", this);
-        else
-            sceneMusic.PlayMapMusic(SelectedMap);
-        ui.Initialize(this, leaderboard, PlayerPrefs.GetString(PlayerNameKey, ""));
+        RestoreMap();
+
+        string savedName = PlayerPrefs.GetString(PlayerNameKey, "");
+        ui.Initialize(this, leaderboard, savedName);
         startZ = transform.position.z;
         ui.SetLives(lives);
         ui.SetScore(score);
@@ -77,6 +78,85 @@ public class GameManager : MonoBehaviour
             replayRequested = false;
             StartRun();
         }
+    }
+
+    private void Update()
+    {
+        if (!runStarted || isGameOver)
+            return;
+
+        if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
+        {
+            if (isPaused)
+                ResumeGame();
+            else
+                PauseGame();
+        }
+
+        if (isPaused)
+        {
+            if (countdownSeconds > 0)
+                UpdateResumeCountdown();
+            return;
+        }
+
+        UpdateScore();
+        RefreshEffects();
+    }
+
+    private void UpdateScore()
+    {
+        float distance = Mathf.Max(0f, transform.position.z - startZ);
+        int steps = Mathf.FloorToInt(distance / UnitsPerPoint);
+        if (steps <= distanceSteps)
+            return;
+
+        // Only points earned during the boost get multiplied.
+        int newPoints = steps - distanceSteps;
+        if (IsMultiplierActive)
+            newPoints *= FishMultiplier;
+
+        score += newPoints;
+        distanceSteps = steps;
+        ui.SetScore(score);
+    }
+
+    public void MainMenu()
+    {
+        replayRequested = false;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void QuitGame()
+    {
+        Time.timeScale = 1f;
+        #if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+        #else
+        Application.Quit();
+        #endif
+    }
+
+    public void Replay()
+    {
+        replayRequested = true;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    private void RestoreMap()
+    {
+        MapType savedMap = (MapType)PlayerPrefs.GetInt(MapKey);
+        SelectedMap = IsPlayable(savedMap) ? savedMap : MapType.Forest;
+        PreviewSelectedMap();
+    }
+
+    private void PreviewSelectedMap()
+    {
+        themeTransition.ApplyMap(SelectedMap, menuPreview: true);
+        if (sceneMusic == null)
+            Debug.LogError("SceneMusic is not assigned to GameManager.", this);
+        else
+            sceneMusic.PlayMapMusic(SelectedMap);
     }
 
     private static bool IsPlayable(MapType map)
@@ -91,11 +171,7 @@ public class GameManager : MonoBehaviour
         SelectedMap = map;
         PlayerPrefs.SetInt(MapKey, (int)map);
         PlayerPrefs.Save();
-        themeTransition.ApplyMap(map, menuPreview: true);
-        if (sceneMusic == null)
-            Debug.LogError("SceneMusic is not assigned to GameManager.", this);
-        else
-            sceneMusic.PlayMapMusic(map);
+        PreviewSelectedMap();
     }
 
     public void StartRun()
@@ -136,42 +212,11 @@ public class GameManager : MonoBehaviour
         ui.SetPauseControls(canPause: false, countdown: countdownSeconds);
     }
 
-    private void Update()
-    {
-        if (!runStarted || isGameOver)
-            return;
-
-        if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
-        {
-            if (isPaused)
-                ResumeGame();
-            else
-                PauseGame();
-        }
-
-        if (isPaused)
-        {
-            if (countdownSeconds > 0)
-                UpdateResumeCountdown();
-            return;
-        }
-
-        float distance = Mathf.Max(0f, transform.position.z - startZ);
-        int steps = Mathf.FloorToInt(distance / UnitsPerPoint);
-        if (steps > distanceSteps)
-        {
-            int multiplier = IsMultiplierActive ? FishMultiplier : 1;
-            score += (steps - distanceSteps) * multiplier;
-            distanceSteps = steps;
-            ui.SetScore(score);
-        }
-
-        RefreshEffects();
-    }
-
     private void UpdateResumeCountdown()
     {
-        int remaining = Mathf.Max(0, (int)System.Math.Ceiling(resumeAt - Time.unscaledTimeAsDouble));
+        // The countdown runs while gameplay time is frozen.
+        double secondsLeft = resumeAt - Time.unscaledTimeAsDouble;
+        int remaining = Mathf.Max(0, (int)System.Math.Ceiling(secondsLeft));
         if (remaining == countdownSeconds)
             return;
 
@@ -251,8 +296,12 @@ public class GameManager : MonoBehaviour
 
         isGameOver = lives == 0;
         RefreshEffects();
-        if (!isGameOver)
-            return;
+        if (isGameOver)
+            EndRun();
+    }
+
+    private void EndRun()
+    {
 
         player.enabled = false;
         Time.timeScale = 0f;
@@ -263,10 +312,17 @@ public class GameManager : MonoBehaviour
 
     private void RefreshEffects()
     {
-        float now = Time.time;
-        float recoverySeconds = isGameOver ? 0f : damageBlockedUntil - now;
-        float shieldSeconds = isGameOver ? 0f : Mathf.Clamp(shieldEndTime - now, 0f, ShieldDuration);
-        float multiplierSeconds = isGameOver ? 0f : Mathf.Clamp(multiplierEndTime - now, 0f, FishDuration);
+        float recoverySeconds = 0f;
+        float shieldSeconds = 0f;
+        float multiplierSeconds = 0f;
+
+        if (!isGameOver)
+        {
+            float now = Time.time;
+            recoverySeconds = damageBlockedUntil - now;
+            shieldSeconds = Mathf.Clamp(shieldEndTime - now, 0f, ShieldDuration);
+            multiplierSeconds = Mathf.Clamp(multiplierEndTime - now, 0f, FishDuration);
+        }
 
         UpdateHitVisuals(recoverySeconds, shieldSeconds > 0f);
         ui.SetPowerUps(shieldSeconds, multiplierSeconds, FishMultiplier);
@@ -278,7 +334,8 @@ public class GameManager : MonoBehaviour
         if (flash != hitFlashActive)
         {
             effectColors.SetColor(BaseColor, HitFlashColor);
-            kittyRenderer.SetPropertyBlock(flash ? effectColors : null);
+            foreach (var kittyRenderer in kitties.ActiveRenderers)
+                kittyRenderer.SetPropertyBlock(flash ? effectColors : null);
             hitFlashActive = flash;
         }
 
@@ -295,27 +352,5 @@ public class GameManager : MonoBehaviour
 
         effectColors.SetColor(BaseColor, color);
         shieldRenderer.SetPropertyBlock(effectColors);
-    }
-
-    public void MainMenu()
-    {
-        replayRequested = false;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    public void QuitGame()
-    {
-        Time.timeScale = 1f;
-        #if UNITY_EDITOR
-        UnityEditor.EditorApplication.isPlaying = false;
-        #else
-        Application.Quit();
-        #endif
-    }
-
-    public void Replay()
-    {
-        replayRequested = true;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

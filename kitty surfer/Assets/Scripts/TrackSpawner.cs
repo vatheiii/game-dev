@@ -3,8 +3,19 @@ using static TrackLayouts;
 
 public class TrackSpawner : MonoBehaviour
 {
+    private const int SectionLength = 100;
+    private const int SectionCount = 3;
+    private const int MediumDistance = 250;
+    private const int HardDistance = 600;
+    private const float PointPieceHalfDepth = 1.6f;
+
+    private const int LaneCount = Right - Left + 1;
+
+    [Header("Track")]
     [SerializeField] private Transform player;
     [SerializeField] private Transform firstSection;
+
+    [Header("Obstacle and Pickup Templates")]
     [SerializeField] private Transform leftLog;
     [SerializeField] private Transform rightLog;
     [SerializeField] private Transform boulder;
@@ -32,14 +43,6 @@ public class TrackSpawner : MonoBehaviour
     private GameObject[] winterScenery;
     private bool isWinter;
 
-    private const int SectionLength = 100;
-    private const int SectionCount = 3;
-    private const int MediumDistance = 250;
-    private const int HardDistance = 600;
-    private const float PointPieceHalfDepth = 1.6f;
-
-    private const int LaneCount = Right - Left + 1;
-
     private static int previousRunEasyLaneOffset = -1;
 
     private PlayerController playerController;
@@ -64,7 +67,7 @@ public class TrackSpawner : MonoBehaviour
             return;
         }
 
-        playerCollider = player.GetComponent<Collider>();
+        player.TryGetComponent(out playerCollider);
         hasTreeLineSources = treeLineLeft != null && treeLineMiddle != null && treeLineRight != null
             && treeLineMiddleLeft != null && treeLineMiddleRight != null;
         float playerDepth = playerCollider != null ? playerCollider.bounds.size.z : 0f;
@@ -94,9 +97,12 @@ public class TrackSpawner : MonoBehaviour
         oldestSectionIndex = 0;
         nextSectionDistance = 0;
         consecutiveLayoutCount = 0;
-        easyLaneOffset = previousRunEasyLaneOffset < 0
-            ? Random.Range(0, LaneCount)
-            : (previousRunEasyLaneOffset + Random.Range(1, LaneCount)) % LaneCount;
+        // Change the starting lane on replay with one random draw per run.
+        if (previousRunEasyLaneOffset < 0)
+            easyLaneOffset = Random.Range(0, LaneCount);
+        else
+            easyLaneOffset = (previousRunEasyLaneOffset + Random.Range(1, LaneCount)) % LaneCount;
+
         previousRunEasyLaneOffset = easyLaneOffset;
 
         for (int i = 1; i < SectionCount; i++)
@@ -109,18 +115,30 @@ public class TrackSpawner : MonoBehaviour
         winterScenery = new GameObject[SectionCount];
         for (int i = 0; i < SectionCount; i++)
         {
-            foreach (Transform child in sections[i].GetComponentsInChildren<Transform>(true))
-                if (child.name.StartsWith("Forest Scenery")) { dayScenery[i] = child.gameObject; break; }
-            Vector3 center = player.position;
-            center.x = playerController.GetLaneX(Middle);
-            float centerX = sections[i].InverseTransformPoint(center).x;
-            if (winterPine != null)
-                winterScenery[i] = WinterScenery.Create(sections[i], centerX, winterPine,
-                    winterCottage, winterSnowman, winterFence, snowMaterial,
-                    christmasLightMaterial, christmasOrnamentMaterial);
+            PrepareScenery(i);
             ApplyNextLayout(i);
         }
         SetWinter(isWinter);
+    }
+
+    private void PrepareScenery(int sectionIndex)
+    {
+        foreach (Transform child in sections[sectionIndex].GetComponentsInChildren<Transform>(true))
+        {
+            if (child.name.StartsWith("Forest Scenery"))
+            {
+                dayScenery[sectionIndex] = child.gameObject;
+                break;
+            }
+        }
+
+        Vector3 center = player.position;
+        center.x = playerController.GetLaneX(Middle);
+        float centerX = sections[sectionIndex].InverseTransformPoint(center).x;
+        if (winterPine != null)
+            winterScenery[sectionIndex] = WinterScenery.Create(sections[sectionIndex], centerX, winterPine,
+                winterCottage, winterSnowman, winterFence, snowMaterial,
+                christmasLightMaterial, christmasOrnamentMaterial);
     }
 
     private void Update()
@@ -129,12 +147,16 @@ public class TrackSpawner : MonoBehaviour
             || recycleAfterZ == null || recycleAfterZ.Length != sections.Length)
             return;
 
-        float playerRearZ = playerCollider != null && playerCollider.enabled
-            ? playerCollider.bounds.min.z : player.position.z;
+        float playerRearZ;
+        if (playerCollider != null && playerCollider.enabled)
+            playerRearZ = playerCollider.bounds.min.z;
+        else
+            playerRearZ = player.position.z;
         while (playerRearZ > recycleAfterZ[oldestSectionIndex])
         {
-            activeLayouts[oldestSectionIndex].gameObject.SetActive(false);
-            Destroy(activeLayouts[oldestSectionIndex].gameObject);
+            GameObject oldLayout = activeLayouts[oldestSectionIndex].gameObject;
+            oldLayout.SetActive(false);
+            Destroy(oldLayout);
             sections[oldestSectionIndex].position += Vector3.forward * (SectionLength * SectionCount);
             ApplyNextLayout(oldestSectionIndex);
             oldestSectionIndex = (oldestSectionIndex + 1) % sections.Length;
@@ -143,11 +165,7 @@ public class TrackSpawner : MonoBehaviour
 
     private void ApplyNextLayout(int sectionIndex)
     {
-        Layout layout = ChooseLayout(nextSectionDistance);
-        consecutiveLayoutCount = layout == previousLayout ? consecutiveLayoutCount + 1 : 1;
-        previousLayout = layout;
-        nextSectionDistance += SectionLength;
-
+        Layout layout = ChooseNextLayout();
         bool isEasy = layout == Layout.Easy || layout == Layout.MirroredEasy;
 
         Transform section = sections[sectionIndex];
@@ -159,7 +177,9 @@ public class TrackSpawner : MonoBehaviour
         bool spawnedTreeLine = false;
         if (hasTreeLineSources)
         {
-            treeLine = GetTreeLine(layout, Random.Range(0, isEasy ? LaneCount : 2));
+            int variantCount = isEasy ? LaneCount : 2;
+            int variant = Random.Range(0, variantCount);
+            treeLine = GetTreeLine(layout, variant);
             if (treeLine.StartZ >= treeLinePadding && treeLine.EndZ <= SectionLength - treeLinePadding)
             {
                 spawnedTreeLine = TreeLineObstacle.TrySpawn(GetTreeLineSource(treeLine.Lanes),
@@ -171,46 +191,28 @@ public class TrackSpawner : MonoBehaviour
 
         foreach (var placement in TrackLayouts.GetPlacements(layout))
         {
-            int lane = layout == Layout.MirroredEasy ? -placement.Lane : placement.Lane;
+            int lane = placement.Lane;
+            if (layout == Layout.MirroredEasy)
+                lane = -lane;
             if (isEasy)
                 lane = (lane - Left + easyLaneOffset) % LaneCount + Left;
 
             if (spawnedTreeLine && placement.Z >= treeLine.StartZ - treeLinePadding
                 && placement.Z <= treeLine.EndZ + treeLinePadding)
             {
+                // Keep the approach and exit clear. Pickups move to an open lane.
                 if (placement.Piece != Piece.Fish && placement.Piece != Piece.Shield)
                     continue;
                 if (treeLine.Blocks(lane))
                 {
-                    for (lane = Left; treeLine.Blocks(lane); lane++) { }
+                    lane = Left;
+                    while (treeLine.Blocks(lane))
+                        lane++;
                 }
             }
 
             lastContentZ = Mathf.Max(lastContentZ, section.TransformPoint(0f, 0f, placement.Z + PointPieceHalfDepth).z);
-            Transform template = placement.Piece switch
-            {
-                Piece.Log => lane == Right ? rightLog : leftLog,
-                Piece.Boulder => boulder,
-                Piece.MovingLog => movingLog,
-                Piece.Fish => fish,
-                Piece.Shield => shield,
-                _ => bomb
-            };
-            Vector3 lanePosition = section.position;
-            lanePosition.x = playerController.GetLaneX(lane);
-            float localLaneX = section.InverseTransformPoint(lanePosition).x;
-            Transform obstacle = Instantiate(template, content.transform, false);
-            obstacle.localPosition = new Vector3(localLaneX, template.localPosition.y, placement.Z);
-            obstacle.gameObject.SetActive(true);
-            GameObject seasonalPrefab = placement.Piece == Piece.Boulder ? winterSnowball
-                : placement.Piece == Piece.Fish ? winterStar : null;
-            if (seasonalPrefab != null)
-            {
-                var appearance = obstacle.gameObject.AddComponent<SeasonalAppearance>();
-                appearance.Configure(seasonalPrefab, placement.Piece == Piece.Boulder ? snowMaterial : null,
-                    round: placement.Piece == Piece.Boulder);
-                appearance.SetWinter(isWinter);
-            }
+            SpawnPiece(placement.Piece, lane, placement.Z, section, content.transform);
         }
 
         activeLayouts[sectionIndex] = content.transform;
@@ -218,15 +220,58 @@ public class TrackSpawner : MonoBehaviour
         content.SetActive(true);
     }
 
-    private GameObject GetTreeLineSource(BlockedLanes lanes) => lanes switch
+    private void SpawnPiece(Piece piece, int lane, int distance, Transform section, Transform parent)
     {
-        BlockedLanes.Left => treeLineLeft,
-        BlockedLanes.Middle => treeLineMiddle,
-        BlockedLanes.Right => treeLineRight,
-        BlockedLanes.LeftAndMiddle => treeLineMiddleLeft,
-        BlockedLanes.MiddleAndRight => treeLineMiddleRight,
-        _ => null
-    };
+        Transform template = GetTemplate(piece, lane);
+        Vector3 lanePosition = section.position;
+        lanePosition.x = playerController.GetLaneX(lane);
+        float localLaneX = section.InverseTransformPoint(lanePosition).x;
+        Transform obstacle = Instantiate(template, parent, false);
+        obstacle.localPosition = new Vector3(localLaneX, template.localPosition.y, distance);
+        obstacle.gameObject.SetActive(true);
+
+        GameObject seasonalPrefab;
+        bool isBoulder = piece == Piece.Boulder;
+        if (isBoulder)
+            seasonalPrefab = winterSnowball;
+        else if (piece == Piece.Fish)
+            seasonalPrefab = winterStar;
+        else
+            return;
+
+        if (seasonalPrefab == null)
+            return;
+
+        SeasonalAppearance appearance = obstacle.gameObject.AddComponent<SeasonalAppearance>();
+        appearance.Configure(seasonalPrefab, isBoulder ? snowMaterial : null, round: isBoulder);
+        appearance.SetWinter(isWinter);
+    }
+
+    private Transform GetTemplate(Piece piece, int lane)
+    {
+        switch (piece)
+        {
+            case Piece.Log: return lane == Right ? rightLog : leftLog;
+            case Piece.Boulder: return boulder;
+            case Piece.MovingLog: return movingLog;
+            case Piece.Fish: return fish;
+            case Piece.Shield: return shield;
+            default: return bomb;
+        }
+    }
+
+    private GameObject GetTreeLineSource(BlockedLanes lanes)
+    {
+        switch (lanes)
+        {
+            case BlockedLanes.Left: return treeLineLeft;
+            case BlockedLanes.Middle: return treeLineMiddle;
+            case BlockedLanes.Right: return treeLineRight;
+            case BlockedLanes.LeftAndMiddle: return treeLineMiddleLeft;
+            case BlockedLanes.MiddleAndRight: return treeLineMiddleRight;
+            default: return null;
+        }
+    }
 
     public void SetWinter(bool winter)
     {
@@ -246,14 +291,24 @@ public class TrackSpawner : MonoBehaviour
         }
     }
 
-    private Layout ChooseLayout(int distance)
+    private Layout ChooseNextLayout()
     {
-        int available = distance >= HardDistance ? 4 : distance >= MediumDistance ? 3 : 2;
+        int available = 2;
+        if (nextSectionDistance >= HardDistance)
+            available = 4;
+        else if (nextSectionDistance >= MediumDistance)
+            available = 3;
+
+        // Extra rolls favor the hardest unlocked layout.
         int extraHardestRolls = available - 2;
         int choice = Mathf.Min(Random.Range(0, available + extraHardestRolls), available - 1);
         if ((Layout)choice == previousLayout && consecutiveLayoutCount >= 2)
             choice = (choice + Random.Range(1, available)) % available;
 
-        return (Layout)choice;
+        Layout layout = (Layout)choice;
+        consecutiveLayoutCount = layout == previousLayout ? consecutiveLayoutCount + 1 : 1;
+        previousLayout = layout;
+        nextSectionDistance += SectionLength;
+        return layout;
     }
 }

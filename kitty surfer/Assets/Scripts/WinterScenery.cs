@@ -2,12 +2,21 @@ using UnityEngine;
 
 public static class WinterScenery
 {
-    public static Bounds WorldBounds(Renderer renderer)
+    internal static Bounds GetCombinedBounds(Renderer[] renderers)
+    {
+        Bounds bounds = WorldBounds(renderers[0]);
+        foreach (Renderer renderer in renderers)
+            bounds.Encapsulate(WorldBounds(renderer));
+
+        return bounds;
+    }
+
+    private static Bounds WorldBounds(Renderer renderer)
     {
         // Templates are instantiated below an inactive layout. Compute bounds explicitly
         // so fitting does not depend on the renderer having appeared in a frame yet.
-        var local = renderer.localBounds;
-        var matrix = renderer.transform.localToWorldMatrix;
+        Bounds local = renderer.localBounds;
+        Matrix4x4 matrix = renderer.transform.localToWorldMatrix;
         Vector3 x = matrix.MultiplyVector(new Vector3(local.extents.x, 0f, 0f));
         Vector3 y = matrix.MultiplyVector(new Vector3(0f, local.extents.y, 0f));
         Vector3 z = matrix.MultiplyVector(new Vector3(0f, 0f, local.extents.z));
@@ -25,19 +34,20 @@ public static class WinterScenery
         foreach (var collider in item.GetComponentsInChildren<Collider>(true)) collider.enabled = false;
         foreach (var script in item.GetComponentsInChildren<MonoBehaviour>(true)) script.enabled = false;
         foreach (var body in item.GetComponentsInChildren<Rigidbody>(true))
-        { body.isKinematic = true; body.detectCollisions = false; }
+        {
+            body.isKinematic = true;
+            body.detectCollisions = false;
+        }
         item.transform.localRotation = Quaternion.identity;
         if (round) item.transform.rotation = Quaternion.identity;
         item.transform.localScale = Vector3.one;
         item.transform.position = worldPosition;
         var renderers = item.GetComponentsInChildren<Renderer>();
         if (renderers.Length == 0) return item;
-        var bounds = WorldBounds(renderers[0]);
-        foreach (var renderer in renderers) bounds.Encapsulate(WorldBounds(renderer));
+        Bounds bounds = GetCombinedBounds(renderers);
         float measure = groundAligned ? bounds.size.y : Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
         item.transform.localScale *= size / Mathf.Max(0.001f, measure);
-        bounds = WorldBounds(renderers[0]);
-        foreach (var renderer in renderers) bounds.Encapsulate(WorldBounds(renderer));
+        bounds = GetCombinedBounds(renderers);
         if (round)
         {
             // The boulder template is stretched vertically. Compensate in the visual
@@ -45,8 +55,7 @@ public static class WinterScenery
             item.transform.localScale = Vector3.Scale(item.transform.localScale, new Vector3(
                 size / Mathf.Max(0.001f, bounds.size.x), size / Mathf.Max(0.001f, bounds.size.y),
                 size / Mathf.Max(0.001f, bounds.size.z)));
-            bounds = WorldBounds(renderers[0]);
-            foreach (var renderer in renderers) bounds.Encapsulate(WorldBounds(renderer));
+            bounds = GetCombinedBounds(renderers);
         }
         var anchor = bounds.center;
         if (groundAligned) anchor.y = bounds.min.y;
@@ -99,8 +108,7 @@ public static class WinterScenery
     {
         var renderers = tree.GetComponentsInChildren<Renderer>();
         if (renderers.Length == 0) return;
-        Bounds bounds = WorldBounds(renderers[0]);
-        foreach (var renderer in renderers) bounds.Encapsulate(WorldBounds(renderer));
+        Bounds bounds = GetCombinedBounds(renderers);
         float treeWidth = Mathf.Min(bounds.size.x, bounds.size.z);
         Vector3 parentScale = parent.lossyScale;
         for (int ring = 0; ring < 2; ring++)

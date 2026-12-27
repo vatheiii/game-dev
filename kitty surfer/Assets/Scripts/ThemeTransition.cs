@@ -1,24 +1,34 @@
 using UnityEngine;
 
+// Applies the selected map immediately and controls snowfall during menu previews.
 public class ThemeTransition : MonoBehaviour
 {
     [SerializeField] private Light sunlight;
     [SerializeField] private TrackSpawner track;
     [SerializeField] private Material snowfallMaterial;
-    private Color dayLight, dayFog, dayAmbient;
-    private float dayIntensity;
+    private Color forestLight, forestFog, forestAmbient;
+    private float forestIntensity;
     private ParticleSystem snow;
     private Material snowMaterial;
 
     private void Awake()
     {
         if (sunlight == null)
-            foreach (var lightSource in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                if (lightSource.type == LightType.Directional) { sunlight = lightSource; break; }
-        dayLight = sunlight != null ? sunlight.color : Color.white;
-        dayIntensity = sunlight != null ? sunlight.intensity : 1f;
-        dayFog = RenderSettings.fogColor;
-        dayAmbient = RenderSettings.ambientLight;
+        {
+            foreach (Light lightSource in FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (lightSource.type == LightType.Directional)
+                {
+                    sunlight = lightSource;
+                    break;
+                }
+            }
+        }
+
+        forestLight = sunlight != null ? sunlight.color : Color.white;
+        forestIntensity = sunlight != null ? sunlight.intensity : 1f;
+        forestFog = RenderSettings.fogColor;
+        forestAmbient = RenderSettings.ambientLight;
     }
 
     public void ApplyMap(MapType map, bool menuPreview)
@@ -26,12 +36,19 @@ public class ThemeTransition : MonoBehaviour
         bool winter = map == MapType.Christmas;
         if (sunlight != null)
         {
-            sunlight.color = winter ? new Color(0.78f, 0.87f, 1f) : dayLight;
-            sunlight.intensity = winter ? dayIntensity * 0.9f : dayIntensity;
+            sunlight.color = winter ? new Color(0.78f, 0.87f, 1f) : forestLight;
+            sunlight.intensity = winter ? forestIntensity * 0.9f : forestIntensity;
         }
-        RenderSettings.fogColor = winter ? new Color(0.72f, 0.82f, 0.91f) : dayFog;
-        RenderSettings.ambientLight = winter ? new Color(0.56f, 0.64f, 0.74f) : dayAmbient;
-        if (track != null) track.SetWinter(winter);
+        RenderSettings.fogColor = winter ? new Color(0.72f, 0.82f, 0.91f) : forestFog;
+        RenderSettings.ambientLight = winter ? new Color(0.56f, 0.64f, 0.74f) : forestAmbient;
+        if (track != null)
+            track.SetWinter(winter);
+
+        UpdateSnowfall(winter, menuPreview);
+    }
+
+    private void UpdateSnowfall(bool winter, bool menuPreview)
+    {
 
         if (!winter)
         {
@@ -41,6 +58,7 @@ public class ThemeTransition : MonoBehaviour
 
         if (snow == null) CreateSnow();
         var main = snow.main;
+        // Snow moves in the frozen menu but pauses with an active run.
         main.useUnscaledTime = menuPreview;
         if (!snow.isPlaying) snow.Play();
     }

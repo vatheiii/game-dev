@@ -19,8 +19,14 @@ internal static class TreeLineObstacle
             if (child.name.StartsWith("TreeLines", System.StringComparison.Ordinal))
                 rows.Add(child);
 
-        int leftLane = placement.Blocks(Left) ? Left : placement.Blocks(Middle) ? Middle : Right;
-        int rightLane = placement.Blocks(Right) ? Right : placement.Blocks(Middle) ? Middle : Left;
+        int leftLane = Left;
+        while (leftLane < Right && !placement.Blocks(leftLane))
+            leftLane++;
+
+        int rightLane = Right;
+        while (rightLane > Left && !placement.Blocks(rightLane))
+            rightLane--;
+
         if (rows.Count < rightLane - leftLane + 1)
         {
             Debug.LogError($"Missing tree rows in {source.name} for {placement.Lanes}.", source);
@@ -92,14 +98,22 @@ internal static class TreeLineObstacle
         {
             Bounds local = renderer.localBounds;
             Matrix4x4 matrix = toRoot * renderer.localToWorldMatrix;
+            // Each bit selects the minimum or maximum on one axis.
             for (int corner = 0; corner < 8; corner++)
             {
                 Vector3 point = matrix.MultiplyPoint3x4(new Vector3(
                     (corner & 1) == 0 ? local.min.x : local.max.x,
                     (corner & 2) == 0 ? local.min.y : local.max.y,
                     (corner & 4) == 0 ? local.min.z : local.max.z));
-                if (first) { bounds = new Bounds(point, Vector3.zero); first = false; }
-                else bounds.Encapsulate(point);
+                if (first)
+                {
+                    bounds = new Bounds(point, Vector3.zero);
+                    first = false;
+                }
+                else
+                {
+                    bounds.Encapsulate(point);
+                }
             }
         }
         return bounds;
