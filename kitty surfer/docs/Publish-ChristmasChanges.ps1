@@ -10,11 +10,10 @@ function Invoke-KittyGitCommand {
 
 # Stage only this feature's files. Recovery scenes and project settings are excluded.
 $featureFiles = @(
-    'Assets/Scripts/ThemeTransition.cs',
-    'Assets/Scripts/ThemeProgress.cs',
-    'Assets/Scripts/TrackSpawner.cs',
-    'Assets/Scripts/SeasonalAppearance.cs',
-    'Assets/Scripts/WinterScenery.cs',
+    'Assets/Scripts/Environment/ThemeTransition.cs',
+    'Assets/Scripts/Track/TrackSpawner.cs',
+    'Assets/Scripts/Environment/SeasonalAppearance.cs',
+    'Assets/Scripts/Environment/WinterScenery.cs',
     'Assets/Scenes/KittySurfer.unity',
     'Assets/Materials/Snowfall.mat',
     'Assets/Materials/Snowfall.mat.meta',
