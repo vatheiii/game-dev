@@ -4,9 +4,9 @@ A colorful, cartoon-style 3D endless runner for desktop. You play a cat who is l
 
 Built with **Unity 6.3 LTS (6000.3.8f1)** and **C#**.
 
-- **Gameplay video:** [Game play recording](https://drive.google.com/file/d/1sC2UHsbvB1QfB5_loq1LleETfbu_1E18/view?usp=sharing)
-- **Playable build (Windows):** [Download Kitty Surfer for Windows (64-bit)](https://github.com/vatheiii/game-dev/releases/download/kitty-surfer-v0.1.0/KittySurfer-Windows-v0.1.0.zip)
-- **Playable build (macOS):** [Download Kitty Surfer for Mac (Apple silicon and Intel)](https://github.com/vatheiii/game-dev/releases/download/kitty-surfer-v0.1.0/KittySurfer-macOS-v0.1.0.zip)
+- **Gameplay video:** [Watch the latest gameplay demo](https://drive.google.com/drive/folders/1xKLiiP3JhV9CgIWlBQksc7XfaVCUIXq9)
+- **Playable build (Windows):** [Download Kitty Surfer for Windows (64-bit)](https://github.com/vatheiii/game-dev/releases/download/kitty-surfer-v1.0.0/KittySurfer-Windows-v1.0.0.zip)
+- **Playable build (macOS):** [Download Kitty Surfer for Mac (Apple silicon and Intel)](https://github.com/vatheiii/game-dev/releases/download/kitty-surfer-v1.0.0/KittySurfer-macOS-v1.0.0.zip)
 
 ---
 
@@ -27,7 +27,7 @@ Survive in the forest and run as far as you can. Your score goes up the further 
 
 ## How to Play (Quick Tutorial)
 
-1. **Start:** Click **Play** on the start screen. Your cat starts running forward on its own.
+1. **Start:** Enter your name, choose a kitty and a map, then click **Play**. Your cat starts running forward on its own.
 2. **Move:** Press `A` / `Left Arrow` to go left and `D` / `Right Arrow` to go right. There are 3 lanes.
 3. **Jump:** Press `Space` to jump over low obstacles like logs. You cannot jump while already in the air.
 4. **Dodge:** Boulders are too tall to jump, so switch lanes. Moving logs slide across lanes, so time your move.
@@ -54,6 +54,7 @@ Survive in the forest and run as far as you can. Your score goes up the further 
 |----------|----------|
 | Log | Low. Jump over it or switch lanes. |
 | Boulder | Tall. Switch lanes (it cannot be jumped). |
+| Tree line | Switch to an open lane to pass the trees. |
 | Moving log | Slides across lanes, so time your move or jump. |
 
 ## Controls
@@ -72,7 +73,7 @@ The cat runs forward automatically across 3 lanes.
 - Unity **6.3 LTS (6000.3.8f1)**
 - Universal Render Pipeline (URP) 17.3.0
 - Input System 1.18.0
-- Target platform: Windows PC
+- Platforms: Windows (64-bit) and macOS (Apple silicon and Intel)
 
 ## Setup and Play Instructions
 
@@ -81,14 +82,14 @@ The cat runs forward automatically across 3 lanes.
 1. Download the ZIP for your platform from the top of this README.
 2. Extract the entire ZIP.
 3. On Windows, run `KittySurfer.exe`. On macOS, open `KittySurfer.app` in Finder.
-4. Click **Play**.
+4. Enter your name, choose a kitty and a map, then click **Play**.
 
 ### Option B: Run from source in Unity
 
 1. Install **Unity Hub** and Unity **6000.3.8f1** (add the *Windows Build Support* module if prompted).
 2. Clone or download this repository:
    ```
-   git clone [ADD REPO URL HERE]
+   git clone https://github.com/vatheiii/game-dev.git
    ```
 3. In Unity Hub, click **Add > Add project from disk** and select the **`kitty surfer`** folder (the Unity project is inside the repository folder, not the repository root).
 4. Open the project and wait for Unity to import assets.
@@ -98,7 +99,7 @@ The cat runs forward automatically across 3 lanes.
 ### Build for Windows
 
 1. Go to **File > Build Profiles** and select **Windows**.
-2. Make sure `Scenes/KittySurfer` is enabled in the scene list.
+2. Put `Assets/Scenes/KittySurfer.unity` first in the enabled scene list.
 3. Click **Build** and choose an output folder.
 
 ## Project Structure
@@ -107,12 +108,13 @@ The cat runs forward automatically across 3 lanes.
 kitty surfer/Assets/
   Scenes/KittySurfer.unity     Main game scene
   Scripts/
-    PlayerController.cs        Lane movement, jump, speed ramp-up, camera follow
-    GameManager.cs             Score, best score, lives, power-ups, game over, replay, quit
-    TrackSpawner.cs            Endless track: recycles sections and applies layouts
-    TrackLayouts.cs            Obstacle layouts by difficulty
-    ObstacleMover.cs           Moving log behavior
-    UIManager.cs               HUD, start screen, game over screen
+    Audio/                     Music and sound effects
+    Core/                      Game state, scoring, lives and power-ups
+    Environment/               Map selection and seasonal scenery
+    Leaderboard/               Local scores and leaderboard rows
+    Player/                    Kitty selection, movement and animation
+    Track/                     Track generation, layouts and obstacles
+    UI/                        Menus and in-game displays
   Prefabs/                     Logs, shield, start/game over displays, forest scenery
 ```
 
